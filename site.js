@@ -59,8 +59,8 @@ function collectionPage() {
 
 function joineryProjectPage(project) {
   return `<section class="project-intro joinery-intro"><section class="project-summary joinery-summary"><p class="eyebrow">Student work: Projects</p><h1>The Joinery</h1><dl><div><dt>Year</dt><dd>2026</dd></div><div><dt>Recognition</dt><dd>2nd Place, ACSA Timber in the City Competition 2026</dd></div></dl><p class="lede">Sitting at the vibrant intersection of Ball State University and the Village, a community-rooted district that connects campus and city, the Joinery is an architectural idea that creates a physical and social link, offering a bold and inviting welcome to students while supporting neighborhood revitalization within the Village.</p></section><section class="project-page-hero joinery-hero"><figure><img src="${project.hero}" alt="The Joinery exterior rendering"></figure></section></section>
-  <section class="joinery-concept"><div class="joinery-concept-copy"><p class="eyebrow">01 / Concept</p><h2>Live-Work Walk-Up Housing</h2><p>As the Village faces change through new development from Ball State, the Joinery responds to changing conditions through a form that fits its context while using durable, resilient materials.</p></div><figure class="joinery-parti"><img src="assets/images/joinery-parti-and-concept.png" alt="Scale, lighting, circulation, user privacy, and public-private parti diagrams"></figure><figure class="joinery-history"><img src="assets/images/joinery-village-timeline.png" alt="Historical Village timeline"><figcaption>Historical context: the Village</figcaption></figure></section>
-  <section class="joinery-context joinery-context--axon"><header><p class="eyebrow">02 / Site</p><h2>Site + context</h2></header><figure><img src="assets/images/joinery-site-context-cropped.png" alt="The relation between the Joinery, Ball State University, and the Village"><figcaption>The relation between Ball State University and the Village</figcaption></figure></section>
+  <section class="joinery-concept"><div class="joinery-concept-copy"><p class="eyebrow">01 / Concept</p><h2>Live-Work Walk-Up Housing</h2><p>As the Village faces change through new development from Ball State, the Joinery responds to changing conditions through a form that fits its context while using durable, resilient materials.</p></div><figure class="joinery-parti"><img src="assets/images/joinery-parti-and-concept.png" alt="Scale, lighting, circulation, user privacy, and public-private parti diagrams"></figure><figure class="joinery-history"><img src="assets/images/joinery-village-timeline.png" alt="Historical Village timeline"></figure></section>
+  <section class="joinery-context joinery-context--axon"><header><p class="eyebrow">02 / Site</p><h2>Site + context</h2></header><figure><img src="assets/images/joinery-site-context-cropped.png" alt="The relation between the Joinery, Ball State University, and the Village"></figure></section>
   <section class="joinery-isonometric"><header><p class="eyebrow">03 / Building systems</p><h2>Spatial planning</h2></header><figure><img src="assets/images/joinery-labeled-isonometric-cropped.png" alt="Labeled isonometric building diagram with solar-assisted HVAC"></figure></section>
   <section class="joinery-catalogue"><header><p class="eyebrow">04 / Technical catalogue</p><h2>Drawings + models</h2><p>Hover over an image to study the full drawing.</p></header><div class="joinery-catalogue-grid">
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-physical-model-context.png" alt="Physical model showing the Joinery structure"></div>
@@ -95,7 +95,7 @@ function narrativeMedia(project, id) {
   const figure = (index) => {
     const [src, alt, layout] = project.media[index];
     const zoomable = id === 'bolt' && (index === 3 || index === 4) ? ' project-image--zoom' : '';
-    return `<figure class="project-image ${layout || 'wide'}${zoomable}"><img src="${src}" alt="${alt}"><figcaption>${alt}</figcaption></figure>`;
+    return `<figure class="project-image ${layout || 'wide'}${zoomable}"><img src="${src}" alt="${alt}"></figure>`;
   };
   if (!chapters.length) return project.media.map((_, index) => figure(index)).join('');
   return chapters.map(([eyebrow, title, indices]) => `<section class="project-chapter"><header><p class="eyebrow">${eyebrow}</p><h2>${title}</h2></header><div class="project-chapter-media">${indices.map(figure).join('')}</div></section>`).join('');
@@ -111,7 +111,7 @@ function projectPage() {
   const text = project.text.map((paragraph) => `<p>${paragraph}</p>`).join('');
   const images = narrativeMedia(project, id);
   const links = (project.links || []).map(([label, href]) => `<a class="project-reference" href="${href}" target="_blank" rel="noopener">${label} <span class="link-arrow">↗</span></a>`).join('');
-  const boards = (project.boards || []).map(([src, alt]) => `<figure class="project-board-image"><img src="${src}" alt="${alt}"><figcaption>${alt}</figcaption></figure>`).join('');
+  const boards = (project.boards || []).map(([src, alt]) => `<figure class="project-board-image"><img src="${src}" alt="${alt}"></figure>`).join('');
   const boardSection = boards ? `<section class="project-board"><header><p class="eyebrow">Complete presentation</p><h2>Project Board</h2></header><div>${boards}</div></section>` : '';
   const detailHero = project.detailHero || project.hero;
   const meta = `${project.year ? `<div><dt>Year</dt><dd>${project.year}</dd></div>` : ''}${project.tools ? `<div><dt>Tools</dt><dd>${project.tools}</dd></div>` : ''}`;
