@@ -163,7 +163,7 @@ body{font-size:var(--reading-size)}
 .joinery-context--axon img{max-height:none}
 @media(max-width:760px){.joinery-concept,.joinery-context--axon{padding:15vw 5vw}.joinery-parti{grid-column:auto;margin-top:0}}
 
-/* The homepage is an editorial About spread: a quiet biography beside an
+/* The About page is an editorial spread: a quiet biography beside an
    intentionally irregular, unframed sequence of personal photographs. */
 .about-home{max-width:1640px;min-height:calc(100dvh - 78px);margin:0 auto;padding:clamp(3.5rem,7vw,8.5rem) 4vw clamp(5rem,8vw,10rem);display:grid;grid-template-columns:minmax(17rem,.68fr) minmax(0,1.32fr);gap:clamp(3rem,7vw,10rem);align-items:start}
 .about-home-copy{position:sticky;top:clamp(6.5rem,10vw,9.5rem);max-width:37rem}
@@ -180,9 +180,9 @@ body{font-size:var(--reading-size)}
 .about-collage figure{margin:0;background:#fff;overflow:hidden}
 .about-collage img{display:block;width:100%;height:auto;max-width:none;object-fit:contain}
 .about-collage-anchor{grid-column:1;grid-row:span 2;align-self:start}
-.about-collage-japan{grid-column:2;margin-top:clamp(1.5rem,6vw,6.5rem)}
+.about-collage-top-right{grid-column:2;grid-row:1}
 .about-collage-bear{grid-column:2;align-self:end;margin-left:clamp(-.85rem,-1.3vw,-.35rem)}
-.about-collage-table{grid-column:1;width:82%;margin-top:clamp(.2rem,1.2vw,1rem)}
+.about-collage-bottom-left{grid-column:1;grid-row:3;width:82%}
 .about-collage-community{grid-column:2;width:92%;justify-self:end;margin-top:clamp(-1.5rem,-2.7vw,-.45rem)}
 .redirect-page{display:grid;min-height:100dvh;place-items:center;padding:2rem;color:var(--slate)}
 .redirect-page p{font:var(--reading-size) var(--sans)}
@@ -193,4 +193,4 @@ body{font-size:var(--reading-size)}
 .project-intro--altadena .hero-hover-prompt{right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);padding:.5rem .7rem;background:rgba(0,0,0,.25);font:500 clamp(1rem,.72rem + .55vw,1.7rem)/1.1 var(--sans);letter-spacing:-.025em;text-transform:none}
 .project-page-hero .project-hero-swap:focus-visible{outline:2px solid var(--ink);outline-offset:4px}.project-page-hero .project-hero-swap:focus-visible .project-hero-hover,.project-page-hero .project-hero-swap.is-hover-revealed .project-hero-hover{opacity:1}
 @media(max-width:1080px){.about-home{grid-template-columns:1fr;gap:3rem;padding:13vw 5vw 17vw}.about-home-copy{position:static;max-width:42rem}.about-collage{max-width:52rem;width:100%;padding-top:0}}
-@media(max-width:760px){.about-home{gap:2.75rem;padding-top:15vw}.about-home-copy h1{font-size:clamp(3rem,15vw,5.2rem);margin-bottom:2.3rem}.about-links{margin-top:2.25rem;gap:.8rem}.about-link{font-size:.94rem}.about-collage{column-gap:.7rem;row-gap:.85rem}.about-collage-japan{margin-top:1.25rem}.about-collage-bear{margin-left:-.35rem}.about-collage-table{width:88%}.about-collage-community{margin-top:-.45rem}.project-tile-altadena .tile-hover-prompt{font-size:.78rem}.project-intro--altadena .hero-hover-prompt{font-size:1.12rem}}
+@media(max-width:760px){.about-home{gap:2.75rem;padding-top:15vw}.about-home-copy h1{font-size:clamp(3rem,15vw,5.2rem);margin-bottom:2.3rem}.about-links{margin-top:2.25rem;gap:.8rem}.about-link{font-size:.94rem}.about-collage{column-gap:.7rem;row-gap:.85rem}.about-collage-bear{margin-left:-.35rem}.about-collage-bottom-left{width:88%}.about-collage-community{margin-top:-.45rem}.project-tile-altadena .tile-hover-prompt{font-size:.78rem}.project-intro--altadena .hero-hover-prompt{font-size:1.12rem}}

@@ -53,8 +53,15 @@ function collectionPage() {
     return `<a class="project-tile project-tile-${projectId} ${projectId === "joinery" ? "project-tile-featured" : ""}" href="project.html?project=${projectId}"><figure><img class="tile-hero-image" src="${project.hero}" alt="${project.title}">${project.heroHover ? `<img class="tile-hover-image" src="${project.heroHover}" alt="">` : ''}${hoverPrompt}<figcaption class="tile-overlay"><strong class="tile-mobile-title">${project.title}</strong><span class="tile-year">${project.yearLabel || project.year}</span>${studio ? `<small class="tile-studio">Studio ${studio}</small>` : ''}</figcaption></figure><h3>${project.title}</h3></a>`;
   }).join('');
   const sections = collection.groups ? collection.groups.map((group) => `<section id="${group.title.toLowerCase().replace(/[^a-z]+/g, '-')}" class="media-section"><header><h2>${group.title}</h2>${group.intro ? `<p>${group.intro}</p>` : ''}</header><div class="portfolio-grid portfolio-grid-${group.title.toLowerCase().replace(/[^a-z]+/g, '-')}">${makeTiles(group.ids)}</div></section>`).join('') : `<section class="media-section"><header><p class="eyebrow">Professional work</p><h2>${collection.title}</h2><p>${collection.intro}</p></header><div class="portfolio-grid">${makeTiles(collection.ids)}</div></section>`;
-  const studentStatement = id === 'student' ? `<div class="collection-statement"><p>The projects are a culmination of meaningful mentorships and relationships, late nights in the studio, and a drive to create.</p><p><em>Homo ludens</em>—<strong>playing man</strong>: culture arises from and is shaped by play. Play is not separate from society; it is how we test ideas, form relationships, and begin meaningful ventures.</p><p>I hope to continue aligning my efforts with playful yet productive projects in the future.</p></div>` : '';
-  target.innerHTML = `<section class="collection-hero"><h1>${collection.title}</h1>${studentStatement}</section>${sections}`;
+  const studentStatement = collection === collections.student ? `<div class="collection-statement"><p>${collection.intro}</p></div>` : '';
+  const showGrid = () => {
+    target.innerHTML = `<section class="collection-hero"><h1>${collection.title}</h1>${studentStatement}</section>${sections}`;
+  };
+  if (collection === collections.student && typeof setupSketchbook === 'function') {
+    setupSketchbook(target, collection, showGrid);
+  } else {
+    showGrid();
+  }
 }
 
 function joineryProjectPage(project) {
@@ -198,9 +205,16 @@ function backToTop() {
   button.type = 'button';
   button.textContent = 'Back to top ↑';
   button.setAttribute('aria-label', 'Back to top');
-  button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  button.addEventListener('click', () => {
+    const instant = document.documentElement.classList.contains('book-open') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: instant ? 'instant' : 'smooth' });
+  });
   document.body.append(button);
-  const update = () => button.classList.toggle('is-visible', window.scrollY > 480);
+  const update = () => {
+    const visible = document.documentElement.classList.contains('book-open') ? window.scrollY > 0 : window.scrollY > 480;
+    button.classList.toggle('is-visible', visible);
+    button.inert = !visible;
+  };
   window.addEventListener('scroll', update, { passive: true });
   update();
 }
@@ -208,10 +222,10 @@ function backToTop() {
 workMenu();
 responsiveHeader();
 index();
+backToTop();
 collectionPage();
 projectPage();
 enableHeroSwaps();
 constrainImageZoom();
 joineryCataloguePreview();
 protectImages();
-backToTop();
