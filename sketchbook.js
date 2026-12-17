@@ -3,17 +3,13 @@ function setupSketchbook(target, collection, showGrid) {
   const desktop = matchMedia('(min-width: 960px) and (min-height: 600px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const topButton = document.querySelector('.back-to-top');
-  const groups = collection.groups.map(group => ({
-    ...group, anchor: group.title.toLowerCase().replace(/[^a-z]+/g, '-')
-  }));
-  const sheets = groups.flatMap(group => group.ids.map((id, i) => ({
-    id, group: group.title, anchor: i === 0 ? group.anchor : id
-  })));
+  const { groups, sheets } = workOrder(collection);
   const number = n => String(n).padStart(2, '0');
   const image = name => `assets/sketchbook/${name}.webp`;
   let closeBook;
 
   function cover() {
+    const altadenaPage = sheets.findIndex(sheet => sheet.id === 'altadena') + 1;
     const shortcuts = groups.map(group => {
       const start = sheets.findIndex(sheet => sheet.anchor === group.anchor) + 1;
       return `<a href="#${group.anchor}"><span>${number(start)}–${number(start + group.ids.length - 1)}</span>${group.title} ↓</a>`;
@@ -24,10 +20,10 @@ function setupSketchbook(target, collection, showGrid) {
         <p>${collection.intro}</p>
         <nav class="sheet-contents" aria-label="Work sections">${shortcuts}</nav>
       </div>
-      <a class="cover-drawing" href="project.html?project=altadena">
-        <img src="${image('cover')}" alt="Fire-Proof Altadena, exploded axonometric" fetchpriority="high">
-        <span>Fire-Proof Altadena ↗</span>
-      </a>
+      <figure class="cover-drawing">
+        <img src="${image('cover')}" alt="Exploded axonometric of the sanctuary" fetchpriority="high">
+        <figcaption><span>${projects.altadena.title}</span><span>Page ${number(altadenaPage)}</span></figcaption>
+      </figure>
     </section>`;
   }
 
@@ -99,23 +95,14 @@ function setupSketchbook(target, collection, showGrid) {
       }
       if (old < 0 || reducedMotion.matches) return;
 
-      // A top-bound sheet lifts towards the reader. Rewind that same turn going back.
       const leaf = pages[Math.min(old, index)];
       const underneath = pages[Math.max(old, index)];
       leaf.classList.add('is-turning');
       underneath.classList.add('is-under');
-      turning = leaf.animate([
-        { transform: 'rotateX(0deg)', filter: 'brightness(1)' },
-        { transform: 'rotateX(48deg)', filter: 'brightness(.94)', offset: .58 },
-        { transform: 'rotateX(91deg)', filter: 'brightness(.78)' }
-      ], {
-        duration: 560, easing: 'cubic-bezier(.36,0,.24,1)',
-        direction: index > old ? 'normal' : 'reverse'
-      });
-      turning.onfinish = () => {
+      turning = turnPaper(leaf, index < old, () => {
         leaf.classList.remove('is-turning');
         underneath.classList.remove('is-under');
-      };
+      });
     }
 
     function go(index) {
@@ -168,7 +155,10 @@ function setupSketchbook(target, collection, showGrid) {
         go(current + delta);
       }
     }, { signal });
-    sync();
+    // Start on the requested spread without turning the cover over it.
+    const initial = markers.findIndex(marker => '#' + marker.id === location.hash);
+    if (initial > 0 && !scrollY) go(initial);
+    else sync();
     closeBook = () => {
       events.abort();
       turning?.cancel();
@@ -192,6 +182,9 @@ function setupSketchbook(target, collection, showGrid) {
     } else {
       const page = closeBook?.();
       showGrid();
+      sheets.forEach(({ id, anchor }) => {
+        if (id === anchor) target.querySelector('.project-tile-' + id).id = anchor;
+      });
       if (page) target.querySelector('.project-tile-' + sheets[page - 1].id).scrollIntoView({ behavior: 'instant' });
     }
     target.querySelectorAll('img').forEach(img => { img.draggable = false; });

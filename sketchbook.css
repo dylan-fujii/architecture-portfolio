@@ -44,8 +44,7 @@
 }
 .book-stack {
   position: relative;
-  perspective: 850dvh;
-  perspective-origin: 50% 0;
+  isolation: isolate;
   overflow: hidden;
   overflow: clip;
 }
@@ -60,16 +59,9 @@
   padding: 4dvh var(--gutter);
   background: white;
   visibility: hidden;
-  transform-origin: center top;
-  backface-visibility: hidden;
 }
 .sheet.is-current, .sheet.is-turning, .sheet.is-under { visibility: visible; }
-.sheet.is-turning {
-  z-index: 2;
-  box-shadow: 0 1.4rem 2.4rem #0002;
-  pointer-events: none;
-}
-.sheet.is-under { pointer-events: none; }
+.sheet.is-turning, .sheet.is-under { pointer-events: none; }
 .sheet-copy {
   max-height: 100%;
   overflow: auto;
@@ -171,8 +163,9 @@
   letter-spacing: -.03em;
 }
 .sheet-contents span { color: var(--slate); }
-.sheet-contents a:hover, .cover-drawing:hover span { color: var(--slate); }
+.sheet-contents a:hover { color: var(--slate); }
 .cover-drawing {
+  margin: 0;
   display: grid;
   height: 100%;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -180,6 +173,12 @@
   justify-items: center;
 }
 .cover-drawing img { height: 100%; width: 100%; object-fit: contain; }
+.cover-drawing figcaption { display: flex; gap: 1.2em; align-items: baseline; }
+.cover-drawing figcaption span:last-child { color: var(--slate); }
+.project-tile[id] { scroll-margin-top: 90px; }
+/* Fragment navigation must settle before the incoming page uncurls. */
+html:has(.project-tile:target, .media-section:target) { scroll-behavior: auto; }
+.portfolio-grid-architectural-studies .project-tile:not(.project-tile-altadena) .tile-hero-image { aspect-ratio: 1; }
 .book-controls {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

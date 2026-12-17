@@ -40,6 +40,16 @@ const studioByProject = {
   altadena: 'ROY KIM'
 };
 
+function workOrder(collection) {
+  const groups = collection.groups.map(group => ({
+    ...group, anchor: group.title.toLowerCase().replace(/[^a-z]+/g, '-')
+  }));
+  const sheets = groups.flatMap(group => group.ids.map((id, i) => ({
+    id, group: group.title, anchor: i === 0 ? group.anchor : id
+  })));
+  return { groups, sheets };
+}
+
 function collectionPage() {
   const target = document.querySelector('#collection-page');
   if (!target) return;

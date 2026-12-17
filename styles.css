@@ -163,8 +163,7 @@ body{font-size:var(--reading-size)}
 .joinery-context--axon img{max-height:none}
 @media(max-width:760px){.joinery-concept,.joinery-context--axon{padding:15vw 5vw}.joinery-parti{grid-column:auto;margin-top:0}}
 
-/* The About page is an editorial spread: a quiet biography beside an
-   intentionally irregular, unframed sequence of personal photographs. */
+/* The About portrait spans the two upper rows of the photo grid. */
 .about-home{max-width:1640px;min-height:calc(100dvh - 78px);margin:0 auto;padding:clamp(3.5rem,7vw,8.5rem) 4vw clamp(5rem,8vw,10rem);display:grid;grid-template-columns:minmax(17rem,.68fr) minmax(0,1.32fr);gap:clamp(3rem,7vw,10rem);align-items:start}
 .about-home-copy{position:sticky;top:clamp(6.5rem,10vw,9.5rem);max-width:37rem}
 .about-home-copy .eyebrow{margin-bottom:2rem}
@@ -176,14 +175,24 @@ body{font-size:var(--reading-size)}
 .about-link:hover{color:var(--blue);border-color:var(--blue)}
 .about-link--pending{color:var(--slate);border-color:var(--line);cursor:default}
 .about-link--pending small{margin-left:.45rem;font:var(--caption-size) var(--mono);letter-spacing:.04em;text-transform:none}
-.about-collage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-auto-flow:row dense;column-gap:clamp(.8rem,1.4vw,1.55rem);row-gap:clamp(.95rem,2vw,2rem);align-items:start;padding-top:clamp(.25rem,2vw,2.5rem)}
-.about-collage figure{margin:0;background:#fff;overflow:hidden}
-.about-collage img{display:block;width:100%;height:auto;max-width:none;object-fit:contain}
-.about-collage-anchor{grid-column:1;grid-row:span 2;align-self:start}
-.about-collage-top-right{grid-column:2;grid-row:1}
-.about-collage-bear{grid-column:2;align-self:end;margin-left:clamp(-.85rem,-1.3vw,-.35rem)}
-.about-collage-bottom-left{grid-column:1;grid-row:3;width:82%}
-.about-collage-community{grid-column:2;width:92%;justify-self:end;margin-top:clamp(-1.5rem,-2.7vw,-.45rem)}
+.about-collage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "portrait table" "portrait bear" "japan community";
+  gap: clamp(.55rem, 1.25vw, 1.25rem);
+}
+.about-collage figure { margin: 0; position: relative; }
+.about-collage figure:not(.about-collage-anchor) { aspect-ratio: 16 / 11; }
+.about-collage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.about-collage-anchor { grid-area: portrait; }
+.about-collage-top-right { grid-area: table; }
+.about-collage-bear { grid-area: bear; }
+.about-collage-bottom-left { grid-area: japan; }
+.about-collage-community { grid-area: community; }
+.about-collage-anchor img { object-position: 30% center; }
+.about-collage-top-right img { object-position: 55% center; }
+.about-collage-bottom-left img { object-position: center 30%; }
+.about-collage-bear img, .about-collage-community img { object-position: center 95%; }
 .redirect-page{display:grid;min-height:100dvh;place-items:center;padding:2rem;color:var(--slate)}
 .redirect-page p{font:var(--reading-size) var(--sans)}
 .redirect-page a{color:var(--ink);border-bottom:1px solid currentColor}
@@ -193,4 +202,4 @@ body{font-size:var(--reading-size)}
 .project-intro--altadena .hero-hover-prompt{right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);padding:.5rem .7rem;background:rgba(0,0,0,.25);font:500 clamp(1rem,.72rem + .55vw,1.7rem)/1.1 var(--sans);letter-spacing:-.025em;text-transform:none}
 .project-page-hero .project-hero-swap:focus-visible{outline:2px solid var(--ink);outline-offset:4px}.project-page-hero .project-hero-swap:focus-visible .project-hero-hover,.project-page-hero .project-hero-swap.is-hover-revealed .project-hero-hover{opacity:1}
 @media(max-width:1080px){.about-home{grid-template-columns:1fr;gap:3rem;padding:13vw 5vw 17vw}.about-home-copy{position:static;max-width:42rem}.about-collage{max-width:52rem;width:100%;padding-top:0}}
-@media(max-width:760px){.about-home{gap:2.75rem;padding-top:15vw}.about-home-copy h1{font-size:clamp(3rem,15vw,5.2rem);margin-bottom:2.3rem}.about-links{margin-top:2.25rem;gap:.8rem}.about-link{font-size:.94rem}.about-collage{column-gap:.7rem;row-gap:.85rem}.about-collage-bear{margin-left:-.35rem}.about-collage-bottom-left{width:88%}.about-collage-community{margin-top:-.45rem}.project-tile-altadena .tile-hover-prompt{font-size:.78rem}.project-intro--altadena .hero-hover-prompt{font-size:1.12rem}}
+@media(max-width:760px){.about-home{gap:2.75rem;padding-top:15vw}.about-home-copy h1{font-size:clamp(3rem,15vw,5.2rem);margin-bottom:2.3rem}.about-links{margin-top:2.25rem;gap:.8rem}.about-link{font-size:.94rem}.project-tile-altadena .tile-hover-prompt{font-size:.78rem}.project-intro--altadena .hero-hover-prompt{font-size:1.12rem}}
