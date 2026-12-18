@@ -48,7 +48,7 @@
 }
 .paper-fold .paper-print > .sheet { visibility: visible; }
 
-/* The last spread on a project and its turning leaf use the same layout. */
+/* The project preview is informational. Only the button navigates. */
 .next-project {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
@@ -105,29 +105,11 @@
   text-wrap: balance;
   text-align: center;
 }
-.next-project:is(:has(figure:hover, .next-project-button:hover),:focus-visible,:active) img { filter: none; }
-.next-project:is(:has(figure:hover, .next-project-button:hover),:focus-visible) .next-project-button { background: white; color: var(--ink); }
-.paper-arrival {
-  position: fixed;
-  inset: auto 0 0;
-  background: white;
-  z-index: 60;
-  pointer-events: none;
-  isolation: isolate;
-}
-.paper-arrival-leaf {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  background: white;
-}
-.paper-arrival .next-project { width: 100%; flex-shrink: 0; }
-.paper-arrival .next-project img { filter: none; }
-.paper-arrival .paper-print > .paper-arrival-leaf { height: 100%; }
-.paper-arrival:has(.paper-fold) { background: transparent; }
+.next-project figure:hover img,
+.next-project:has(.next-project-button:is(:hover, :focus-visible)) img { filter: none; }
+.next-project-button:is(:hover, :focus-visible) { background: white; color: var(--ink); }
 @media (min-width: 761px) {
-  #project-page + footer, .paper-arrival footer { padding-block: 1.35rem 1.5rem; }
+  #project-page + footer { padding-block: 1.35rem 1.5rem; }
   body:has(#project-page) .back-to-top { bottom: clamp(4.5rem, 9dvh, 6rem); }
 }
 @media (max-width: 760px) {
@@ -137,7 +119,7 @@
   .next-project-button { gap: .5em; padding: .7em .8em; font-size: clamp(.82rem, 3.5vw, .95rem); min-height: 44px; }
   .next-project img { max-height: clamp(6rem, 17dvh, 11rem); }
   .next-project figcaption { font-size: clamp(.97rem, 4vw, 1.22rem); }
-  #project-page + footer, .paper-arrival footer { padding-bottom: 5rem; }
+  #project-page + footer { padding-bottom: 5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .next-project img { transition: none; }

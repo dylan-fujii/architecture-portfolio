@@ -8,6 +8,16 @@ function setupSketchbook(target, collection, showGrid) {
   const image = name => `assets/sketchbook/${name}.webp`;
   let closeBook;
 
+  function takeArrival() {
+    try {
+      const entry = JSON.parse(sessionStorage.getItem('portfolio-next-spread'));
+      sessionStorage.removeItem('portfolio-next-spread');
+      if (!entry || entry.url !== location.href || Date.now() - entry.time > 15000) return;
+      const from = sheets.findIndex(sheet => sheet.id === entry.from);
+      if (from >= 0 && '#' + sheets[(from + 1) % sheets.length].anchor === location.hash) return from + 1;
+    } catch { /* Normal fragment navigation needs no saved state. */ }
+  }
+
   function cover() {
     const altadenaPage = sheets.findIndex(sheet => sheet.id === 'altadena') + 1;
     const shortcuts = groups.map(group => {
@@ -43,7 +53,7 @@ function setupSketchbook(target, collection, showGrid) {
     </a>`;
   }
 
-  function openBook() {
+  function openBook(arrival) {
     const events = new AbortController();
     const { signal } = events;
     document.documentElement.classList.add('book-open');
@@ -72,9 +82,11 @@ function setupSketchbook(target, collection, showGrid) {
     controls.append(topButton);
     let current = -1;
     let turning;
+    let arriving = false;
 
     function display(index) {
       if (index === current) return;
+      arriving = false;
       turning?.cancel();
       const old = current;
       const movingFocus = pages[old]?.contains(document.activeElement);
@@ -95,13 +107,41 @@ function setupSketchbook(target, collection, showGrid) {
       }
       if (old < 0 || reducedMotion.matches) return;
 
-      const leaf = pages[Math.min(old, index)];
-      const underneath = pages[Math.max(old, index)];
+      flip(old, index, index < old);
+    }
+
+    function flip(old, index, backwards) {
+      const leaf = pages[backwards ? index : old];
+      const underneath = pages[backwards ? old : index];
       leaf.classList.add('is-turning');
       underneath.classList.add('is-under');
-      turning = turnPaper(leaf, index < old, () => {
+      function finish() {
         leaf.classList.remove('is-turning');
         underneath.classList.remove('is-under');
+        arriving = false;
+        turning = null;
+      }
+      if (!arriving) {
+        turning = turnPaper(leaf, backwards, finish);
+        return;
+      }
+
+      // Cover the destination from the first paint, while both pages load.
+      // A slow image or a missing font should never block navigation.
+      const ready = [leaf, underneath].map(page => {
+        const img = page.querySelector('img');
+        img.fetchPriority = 'high';
+        return img.decode();
+      });
+      const timeout = setTimeout(finish, 850);
+      turning = { cancel: () => clearTimeout(timeout) };
+      Promise.all([...ready, document.fonts.ready]).then(() => {
+        if (!arriving || signal.aborted) return;
+        clearTimeout(timeout);
+        turning = turnPaper(leaf, backwards, finish);
+      }, () => {
+        clearTimeout(timeout);
+        if (arriving && !signal.aborted) finish();
       });
     }
 
@@ -129,6 +169,13 @@ function setupSketchbook(target, collection, showGrid) {
       const direction = Math.sign(event.deltaY);
       if (copy && (direction > 0 ? copy.scrollTop + copy.clientHeight < copy.scrollHeight - 1 : copy.scrollTop > 0)) return;
       const now = performance.now();
+      if (arriving) {
+        if (event.cancelable) event.preventDefault();
+        lastWheel = now;
+        turned = true;
+        distance = direction;
+        return;
+      }
       if (now - lastWheel > 180 || direction !== Math.sign(distance)) {
         distance = 0;
         turned = false;
@@ -145,6 +192,11 @@ function setupSketchbook(target, collection, showGrid) {
       }
     }, { passive: false, signal });
     window.addEventListener('resize', () => {
+      if (arriving) {
+        arriving = false;
+        turning?.cancel();
+        pages.forEach(page => page.classList.remove('is-turning', 'is-under'));
+      }
       if (desktop.matches) go(current);
     }, { signal });
     window.addEventListener('keydown', event => {
@@ -159,6 +211,12 @@ function setupSketchbook(target, collection, showGrid) {
     const initial = markers.findIndex(marker => '#' + marker.id === location.hash);
     if (initial > 0 && !scrollY) go(initial);
     else sync();
+    // Use the same paper turn as the rest of the book, including the last-to-first
+    // turn. An ordinary deep link, a slow load or reduced motion opens directly.
+    if (arrival && current === initial && !reducedMotion.matches) {
+      arriving = true;
+      flip(arrival, initial, false);
+    }
     closeBook = () => {
       events.abort();
       turning?.cancel();
@@ -170,11 +228,11 @@ function setupSketchbook(target, collection, showGrid) {
     };
   }
 
-  function layout() {
+  function layout(arrival) {
     if (desktop.matches) {
       const tile = [...target.querySelectorAll('.project-tile')].find(el => el.getBoundingClientRect().bottom > 0);
       const restore = tile && window.scrollY > 0 && tile.getBoundingClientRect().top < innerHeight / 2;
-      openBook();
+      openBook(arrival);
       if (restore) {
         const id = new URL(tile.href).searchParams.get('project');
         document.getElementById(sheets.find(s => s.id === id).anchor).scrollIntoView({ behavior: 'instant' });
@@ -189,6 +247,6 @@ function setupSketchbook(target, collection, showGrid) {
     }
     target.querySelectorAll('img').forEach(img => { img.draggable = false; });
   }
-  desktop.addEventListener('change', layout);
-  layout();
+  desktop.addEventListener('change', () => layout());
+  layout(takeArrival());
 }
