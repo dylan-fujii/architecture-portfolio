@@ -84,10 +84,11 @@ function setupSketchbook(target, collection, showGrid) {
     let turning;
     let arriving = false;
 
-    function display(index) {
+    function display(index, rewindMs = 0, instant = false) {
       if (index === current) return;
       arriving = false;
       turning?.cancel();
+      turning = null;
       const old = current;
       const movingFocus = pages[old]?.contains(document.activeElement);
       current = index;
@@ -100,29 +101,35 @@ function setupSketchbook(target, collection, showGrid) {
       previous.disabled = index === 0;
       next.disabled = index === sheets.length;
       controls.classList.toggle('at-cover', !index);
+      position.setAttribute('aria-live', rewindMs && index ? 'off' : 'polite');
       position.innerHTML = `<span>${index ? number(index) : 'Overview'} &nbsp;/&nbsp; ${number(sheets.length)}</span>
         <span class="book-sr">${index ? projects[sheet.id].title : collection.title}</span>`;
       if (movingFocus) {
         (index ? pages[index] : pages[0].querySelector('a')).focus({ preventScroll: true });
       }
-      if (old < 0 || reducedMotion.matches) return;
+      if (old < 0 || reducedMotion.matches || instant) return;
 
-      flip(old, index, index < old);
+      flip(old, index, index < old, rewindMs);
     }
 
-    function flip(old, index, backwards) {
+    function flip(old, index, backwards, rewindMs = 0) {
       const leaf = pages[backwards ? index : old];
       const underneath = pages[backwards ? old : index];
       leaf.classList.add('is-turning');
       underneath.classList.add('is-under');
-      function finish() {
+      function finish(smooth) {
         leaf.classList.remove('is-turning');
         underneath.classList.remove('is-under');
         arriving = false;
         turning = null;
+        if (rewindMs && index > 0) {
+          // Chain only one fold at a time. A slow frame rate ends the sequence early.
+          if (smooth && !reducedMotion.matches) go(index - 1, rewindMs);
+          else go(0, 0, true);
+        }
       }
       if (!arriving) {
-        turning = turnPaper(leaf, backwards, finish);
+        turning = turnPaper(leaf, backwards, finish, rewindMs);
         return;
       }
 
@@ -145,11 +152,11 @@ function setupSketchbook(target, collection, showGrid) {
       });
     }
 
-    function go(index) {
+    function go(index, rewindMs = 0, instant = false) {
       const to = markers[index];
       if (!to) return;
       to.scrollIntoView({ block: 'start', behavior: 'instant' });
-      display(index);
+      display(index, rewindMs, instant);
     }
     function sync() {
       const index = Math.round((window.scrollY - markers[0].offsetTop) / markers[0].offsetHeight);
@@ -157,6 +164,13 @@ function setupSketchbook(target, collection, showGrid) {
     }
     previous.addEventListener('click', () => go(current - 1));
     next.addEventListener('click', () => go(current + 1));
+    topButton.addEventListener('click', () => {
+      if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+      if (current < 1 || reducedMotion.matches) return go(0);
+      // Give short returns a slower turn and cap the full nine-page trip.
+      const duration = Math.min(350, Math.round(1600 / current));
+      go(current - 1, duration);
+    }, { signal });
     window.addEventListener('scroll', sync, { passive: true, signal });
     // Consume the momentum of a trackpad flick once it has turned a sheet.
     // Keep zoom, horizontal gestures, overflowing copy and the footer native.

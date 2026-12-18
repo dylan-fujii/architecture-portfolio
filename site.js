@@ -216,7 +216,8 @@ function backToTop() {
   button.textContent = 'Back to top ↑';
   button.setAttribute('aria-label', 'Back to top');
   button.addEventListener('click', () => {
-    const instant = document.documentElement.classList.contains('book-open') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.documentElement.classList.contains('book-open')) return;
+    const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: instant ? 'instant' : 'smooth' });
   });
   document.body.append(button);

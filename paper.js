@@ -1,6 +1,6 @@
 // Reflect the free edge of a sheet about a moving crease. The right corner
 // lifts first, then the fold straightens as it approaches the top binding.
-function turnPaper(leaf, backwards, done) {
+function turnPaper(leaf, backwards, done, rewindMs = 0) {
   const fold = document.createElement('div');
   fold.className = 'paper-fold';
   fold.inert = true;
@@ -10,11 +10,14 @@ function turnPaper(leaf, backwards, done) {
     <svg class="paper-edge"><path/></svg>`;
   const print = fold.querySelector('.paper-print');
   const edge = fold.querySelector('path');
-  const impression = leaf.cloneNode(true);
-  impression.classList.remove('is-turning', 'is-current');
-  impression.removeAttribute('id');
-  impression.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-  print.append(impression);
+  // A quick return needs only a blank underside, not a second copy of every sheet.
+  if (!rewindMs) {
+    const impression = leaf.cloneNode(true);
+    impression.classList.remove('is-turning', 'is-current');
+    impression.removeAttribute('id');
+    impression.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    print.append(impression);
+  }
   leaf.after(fold);
   const w = fold.clientWidth;
   const h = fold.clientHeight;
@@ -49,6 +52,7 @@ function turnPaper(leaf, backwards, done) {
     fold.style.setProperty('--depth', `${Math.max(1, diagonal * .071 * Math.sin(Math.PI * t))}px`);
     fold.style.setProperty('--span', `${Math.max(1, h - right)}px`);
     edge.setAttribute('d', back);
+    if (rewindMs) return;
     const a = 2 * scale - 1;
     const b = -2 * slope * scale;
     print.style.transform = `matrix(${a}, ${b}, ${b}, ${-a}, ${-b * left}, ${2 * scale * left})`;
@@ -60,13 +64,15 @@ function turnPaper(leaf, backwards, done) {
     fold.remove();
   }
   const start = performance.now();
+  let frames = 0;
   function tick(now) {
-    const progress = Math.min(1, Math.max(0, (now - start) / 810));
+    const progress = Math.min(1, Math.max(0, (now - start) / (rewindMs || 810)));
     if (progress === 1) {
       cancel();
-      done();
+      done(frames >= (now - start) / 45);
       return;
     }
+    frames++;
     draw(progress);
     frame = requestAnimationFrame(tick);
   }
