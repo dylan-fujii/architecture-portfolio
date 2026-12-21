@@ -74,8 +74,51 @@ function collectionPage() {
   }
 }
 
-function joineryProjectPage(project) {
-  return `<section class="project-intro joinery-intro"><section class="project-summary joinery-summary"><p class="eyebrow">Student work: Projects</p><h1>The Joinery</h1><dl><div><dt>Year</dt><dd>2026</dd></div><div><dt>Recognition</dt><dd>2nd Place, ACSA Timber in the City Competition 2026</dd></div></dl><p class="lede">Sitting at the vibrant intersection of Ball State University and the Village, a community-rooted district that connects campus and city, the Joinery is an architectural idea that creates a physical and social link, offering a bold and inviting welcome to students while supporting neighborhood revitalization within the Village.</p></section><section class="project-page-hero joinery-hero"><figure><img src="${project.hero}" alt="The Joinery exterior rendering"></figure></section></section>
+// Every project opens with the full image, then its title, credits and introduction.
+function projectOpening(project, id) {
+  const { hero, detailHero, heroHover, title, year, tools, note, links = [] } = project;
+  const studio = studioByProject[id];
+  const details = [
+    [project.category === 'Internship' ? 'Practice' : 'Year', year],
+    ['Studio', studio],
+    ['Tools', tools?.replace('Rhino 7', 'Rhino\u00a07')]
+  ].filter(([, value]) => value);
+  const reference = (label, href) =>
+    `<a class="opening-link" href="${href}" target="_blank" rel="noopener">${label}&nbsp;<span aria-hidden="true">↗</span></a>`;
+  const recognition = note && project.awardUrl ? reference(note, project.awardUrl) : note;
+  const paragraphs = [project.openingDescription || project.description, ...(project.openingText || project.text || [])].filter(Boolean);
+  // Keep an existing source link on the phrase it describes, where possible.
+  const references = [];
+  for (const [label, url] of links) {
+    const index = paragraphs.findIndex(p => p.includes(label));
+    if (index < 0) references.push(reference(label, url));
+    else paragraphs[index] = paragraphs[index].replace(label, reference(label, url));
+  }
+  return `<section class="project-intro project-intro--${id}" aria-labelledby="project-title">
+    <div class="project-page-hero">
+      <figure${heroHover ? ' class="project-hero-swap" tabindex="0" role="button" aria-label="Reveal alternate project rendering" aria-pressed="false"' : ''}>
+        <img class="project-hero-main" src="${detailHero || hero}" alt="${project.heroAlt || title}" fetchpriority="high">
+        ${heroHover ? `<img class="project-hero-hover" src="${heroHover}" alt=""><span class="hero-hover-prompt">${matchMedia('(hover: hover)').matches ? 'Hover over image' : 'Tap image'}</span>` : ''}
+      </figure>
+    </div>
+    <div class="project-summary">
+      <header>
+        <h1 id="project-title">${project.openingTitle || title}</h1>
+        ${recognition ? `<p class="project-award">${recognition}</p>` : ''}
+        ${project.credits ? `<p class="project-credits">${project.credits}</p>` : ''}
+        ${details.length ? `<dl>${details.map(([key, value]) =>
+          `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
+      </header>
+      <div class="project-description">
+        ${paragraphs.map(p => `<p>${p}</p>`).join('')}
+        ${references.join(' ')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function joineryChapters() {
+  return `
   <section class="joinery-concept"><div class="joinery-concept-copy"><p class="eyebrow">01 / Concept</p><h2>Live-Work Walk-Up Housing</h2><p>As the Village faces change through new development from Ball State, the Joinery responds to changing conditions through a form that fits its context while using durable, resilient materials.</p></div><figure class="joinery-parti"><img src="assets/images/joinery-parti-and-concept.png" alt="Scale, lighting, circulation, user privacy, and public-private parti diagrams"></figure><figure class="joinery-history"><img src="assets/images/joinery-village-timeline.png" alt="Historical Village timeline"></figure></section>
   <section class="joinery-context joinery-context--axon"><header><p class="eyebrow">02 / Site</p><h2>Site + context</h2></header><figure><img src="assets/images/joinery-site-context-cropped.png" alt="The relation between the Joinery, Ball State University, and the Village"></figure></section>
   <section class="joinery-isonometric"><header><p class="eyebrow">03 / Building systems</p><h2>Spatial planning</h2></header><figure><img src="assets/images/joinery-labeled-isonometric-cropped.png" alt="Labeled isonometric building diagram with solar-assisted HVAC"></figure></section>
@@ -124,15 +167,15 @@ function projectPage() {
   const id = new URLSearchParams(location.search).get('project') || 'joinery';
   const project = projects[id] || projects.joinery;
   document.title = `${project.title} | Dylan Fujii`;
-  if (id === 'joinery') { target.innerHTML = joineryProjectPage(project); return; }
-  const text = project.text.map((paragraph) => `<p>${paragraph}</p>`).join('');
+  const opening = projectOpening(project, id);
+  if (project === projects.joinery) {
+    target.innerHTML = opening + joineryChapters();
+    return;
+  }
   const images = narrativeMedia(project, id);
-  const links = (project.links || []).map(([label, href]) => `<a class="project-reference" href="${href}" target="_blank" rel="noopener">${label} <span class="link-arrow">↗</span></a>`).join('');
   const boards = (project.boards || []).map(([src, alt]) => `<figure class="project-board-image"><img src="${src}" alt="${alt}"></figure>`).join('');
   const boardSection = boards ? `<section class="project-board"><header><p class="eyebrow">Complete presentation</p><h2>Project Board</h2></header><div>${boards}</div></section>` : '';
-  const detailHero = project.detailHero || project.hero;
-  const meta = `${project.year ? `<div><dt>Year</dt><dd>${project.year}</dd></div>` : ''}${project.tools ? `<div><dt>Tools</dt><dd>${project.tools}</dd></div>` : ''}`;
-  target.innerHTML = `<section class="project-intro project-intro--${id}"><section class="project-summary"><p class="eyebrow">${project.category}</p><h1>${project.title}</h1>${meta ? `<dl>${meta}</dl>` : ''}${project.note ? `<p class="project-note">${project.note}</p>` : ''}${project.description ? `<p class="lede">${project.description}</p>` : ''}${text ? `<div class="source-text">${text}</div>` : ''}${links}</section><section class="project-page-hero"><figure${project.heroHover ? ' class="project-hero-swap" tabindex="0" role="button" aria-label="Reveal alternate project rendering" aria-pressed="false"' : ''}><img class="project-hero-main" src="${detailHero}" alt="${project.title} hero image">${project.heroHover ? `<img class="project-hero-hover" src="${project.heroHover}" alt=""><span class="hero-hover-prompt">Hover over image</span>` : ''}</figure></section></section>${images ? `<section class="project-narrative">${images}</section>` : ''}${boardSection}`;
+  target.innerHTML = opening + (images ? `<section class="project-narrative">${images}</section>` : '') + boardSection;
 }
 
 function enableHeroSwaps() {
