@@ -5,7 +5,7 @@ const collections = {
 
 const projects = {
   joinery: {
-    projectType: "Mixed-use housing", completed: 2026,
+    projectType: "“Missing-Middle” housing", completed: 2026,
     openingTitle: "The Joinery",
     heroAlt: "The Joinery exterior rendering",
     credits: "Dylan Fujii and Amari Robertson",

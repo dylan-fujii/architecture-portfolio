@@ -73,41 +73,28 @@
 .collection-statement{max-width:45rem;margin-top:3rem;font-size:clamp(1.05rem,1.65vw,1.45rem);line-height:1.48;letter-spacing:-.035em}.collection-statement p{margin:0 0 1rem}.collection-statement strong{font-weight:600}.portfolio-grid-projects .project-tile-featured{grid-column:auto}.portfolio-grid-projects .project-tile-featured h3{font-size:1.12rem}.portfolio-grid-projects .project-tile figure{aspect-ratio:16/10}.portfolio-grid-projects .project-tile figure img{height:100%;object-fit:cover}
 @media(max-width:760px){.collection-statement{margin-top:2.2rem}.portfolio-grid-projects .project-tile-featured{grid-column:auto}}
 
-/* Cover: the caption sizes itself. The rest of the visible page is the image. */
+/* The caption keeps its natural height. Only the image shrinks to fit the screen. */
 body:has(#project-page) { --project-nav: clamp(3rem, 7.5svh, 4.875rem); }
 body:has(#project-page) .site-header { height: var(--project-nav); }
 .project-intro {
-  min-height: calc(100svh - var(--project-nav));
-  min-height: calc(100dvh - var(--project-nav));
+  height: calc(100svh - var(--project-nav));
+  height: calc(100dvh - var(--project-nav));
+  max-height: max-content;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, max-content) max-content;
+  align-content: start;
 }
-.project-page-hero { position: relative; min-height: 35svh; }
-.project-page-hero figure { position: absolute; inset: 0; margin: 0; }
+.project-page-hero { min-height: 0; }
+.project-page-hero figure { position: relative; height: 100%; margin: 0; }
 .project-page-hero img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: var(--focus, 50% 50%);
+  object-fit: contain;
 }
 .project-page-hero .project-hero-swap { cursor: pointer; }
-.project-intro--joinery { --focus: 62% 53%; }
-.project-intro--gallery { --focus: 52% 54%; }
-.project-intro--bolt { --focus: 60% 52%; }
-.project-intro--highechelon { --focus: 58% 62%; }
-.project-intro--uniformed { --focus: 56% 58%; }
-/* Preserve the extremities of models, collages and drawings in their original aspect ratio. */
-:is(.project-intro--steel, .project-intro--tectonics, .project-intro--inverse) img { object-fit: contain; }
-@media (orientation: portrait) {
-  .project-intro--joinery { --focus: 83% 53%; }
-  .project-intro--uniformed { --focus: 34% 58%; }
-  .project-intro--highechelon { --focus: 65% 62%; }
-}
-/* Only trim the dark backdrop when the entire model fits. */
-@media (min-aspect-ratio: 9/20) and (max-aspect-ratio: 3/4) {
-  .project-intro--tectonics img { object-fit: cover; object-position: 45% center; }
-}
 .project-heading {
+  text-align: center;
   padding: clamp(.85rem, 2.5svh, 2rem) 4vw clamp(1.1rem, 3.1svh, 2.6rem);
 }
 .project-heading h1 {
@@ -153,7 +140,7 @@ body:has(#project-page) .site-header { height: var(--project-nav); }
   line-height: 1.4;
   letter-spacing: -.02em;
 }
-.project-award { font-weight: 600; }
+.project-award { font-weight: 600; text-wrap: balance; }
 .project-credits { margin-top: .5em; }
 .opening-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .opening-link:hover { color: var(--slate); }
@@ -179,7 +166,8 @@ body:has(#project-page) .site-header { height: var(--project-nav); }
 @media(max-width:760px){.site-header{display:flex}.site-header nav{margin-left:auto}}
 
 /* Fire-Proof Altadena: the fire condition appears only on intentional hover. */
-.project-tile .tile-hover-image,.project-page-hero .project-hero-hover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;pointer-events:none}.project-tile:hover .tile-hover-image,.project-tile:focus-visible .tile-hover-image{opacity:1}.project-page-hero .project-hero-main{position:relative;z-index:0}.project-page-hero .project-hero-hover{z-index:1}
+.project-tile .tile-hover-image { object-fit: cover; }
+.project-tile .tile-hover-image,.project-page-hero .project-hero-hover{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease;pointer-events:none}.project-tile:hover .tile-hover-image,.project-tile:focus-visible .tile-hover-image{opacity:1}.project-page-hero .project-hero-main{position:relative;z-index:0}.project-page-hero .project-hero-hover{z-index:1}
 
 /* Index refinement: a quiet metadata layer keeps the image, year, and studio legible. */
 .portfolio-grid{gap:clamp(1rem,1.6vw,1.7rem)}.project-tile figure{isolation:isolate}.project-tile h3{margin:.8rem 0 0;font-size:1.05rem;letter-spacing:-.04em;font-weight:500}.tile-overlay{align-items:flex-start;justify-content:flex-end;gap:.4rem;padding:1.15rem;background:rgba(255,255,255,.78);color:var(--ink)!important;font-weight:400!important;line-height:1!important;text-align:left}.tile-year{display:block;font-size:clamp(1.55rem,3.2vw,3.65rem);letter-spacing:-.08em;font-weight:500;line-height:.88}.tile-studio{display:block;max-width:16rem;color:var(--slate);font:.59rem/1.35 var(--mono);font-weight:400;letter-spacing:.07em;text-transform:uppercase}.project-tile:hover .tile-overlay,.project-tile:focus-visible .tile-overlay{opacity:1}.project-tile:hover h3,.project-tile:focus-visible h3{color:var(--ink)}
