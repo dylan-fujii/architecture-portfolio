@@ -77,10 +77,8 @@ function collectionPage() {
 // Keep the cover separate from the project notes that follow it.
 function projectOpening(project, id) {
   const { hero, detailHero, heroHover, title, year, tools, note, links = [] } = project;
-  const studio = studioByProject[id];
   const details = [
     [project.category === 'Internship' ? 'Practice' : 'Term', year === String(project.completed) ? null : year],
-    ['Studio', studio],
     ['Tools', tools?.replace('Rhino 7', 'Rhino\u00a07')]
   ].filter(([, value]) => value);
   const reference = (label, href) =>

@@ -233,7 +233,11 @@ body{font-size:var(--reading-size)}
   container-type: inline-size;
 }
 .joinery-catalogue-preview .village-photo { width: 100%; }
-.joinery-catalogue-grid .village-photo img { padding: 0; height: auto; }
+.joinery-catalogue-grid .village-photo img {
+  padding: 0;
+  height: auto;
+  filter: saturate(.38) contrast(.84) brightness(1.09);
+}
 .village-photo figcaption {
   position: absolute;
   inset: auto 0 7% 0;
