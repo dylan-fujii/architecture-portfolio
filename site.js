@@ -176,8 +176,12 @@ function projectPage() {
     return;
   }
   const images = narrativeMedia(project, id);
-  const boards = (project.boards || []).map(([src, alt]) => `<figure class="project-board-image"><img src="${src}" alt="${alt}"></figure>`).join('');
-  const boardSection = boards ? `<section class="project-board"><header><p class="eyebrow">Complete presentation</p><h2>Project Board</h2></header><div>${boards}</div></section>` : '';
+  const boardImages = [...(project.boards || [])];
+  if (project.boardModel) boardImages.push(project.boardModel);
+  const boards = boardImages.map(([src, alt]) =>
+    `<figure class="project-board-image${project.boardModel ? ' project-image--zoom' : ''}"${project.boardModel ? ' tabindex="0"' : ''}><img src="${src}" alt="${alt}"></figure>`
+  ).join('');
+  const boardSection = boards ? `<section class="project-board${project.boardModel ? ' project-board--paired' : ''}"><header><p class="eyebrow">Complete presentation</p><h2>Project Board</h2></header><div>${boards}</div></section>` : '';
   target.innerHTML = opening + (images ? `<section class="project-narrative">${images}</section>` : '') + boardSection;
 }
 
@@ -197,32 +201,46 @@ function enableHeroSwaps() {
 }
 
 function constrainImageZoom() {
+  const header = document.querySelector('.site-header');
   document.querySelectorAll('.project-image--zoom').forEach((item) => {
     const image = item.querySelector('img');
     if (!image) return;
     const expand = () => {
-      const bounds = image.getBoundingClientRect();
-      const chapter = item.closest('.project-chapter');
-      const chapterBounds = chapter?.getBoundingClientRect();
-      const chapterStyle = chapter ? getComputedStyle(chapter) : null;
-      const horizontalMargin = chapterStyle ? parseFloat(chapterStyle.paddingLeft) : window.innerWidth * (window.innerWidth <= 760 ? .05 : .04);
-      const leftBoundary = Math.max(window.innerWidth * (window.innerWidth <= 760 ? .05 : .04), (chapterBounds?.left || 0) + horizontalMargin);
-      const rightBoundary = Math.min(window.innerWidth * (1 - (window.innerWidth <= 760 ? .05 : .04)), (chapterBounds?.right || window.innerWidth) - horizontalMargin);
-      const horizontalOrigin = bounds.left + bounds.width / 2 < (leftBoundary + rightBoundary) / 2 ? 'left' : 'right';
-      const verticalOrigin = bounds.top + bounds.height / 2 < window.innerHeight / 2 ? 'top' : 'bottom';
-      const verticalInset = Math.max(20, window.innerHeight * (window.innerWidth <= 760 ? .05 : .04));
-      const availableWidth = horizontalOrigin === 'left' ? rightBoundary - bounds.left : bounds.right - leftBoundary;
-      const availableHeight = verticalOrigin === 'top' ? window.innerHeight - bounds.top - verticalInset : bounds.bottom - verticalInset;
-      const scale = Math.max(1, Math.min(3, availableWidth / bounds.width, availableHeight / bounds.height));
-      item.style.setProperty('--zoom-scale', scale.toFixed(3));
-      item.style.setProperty('--zoom-origin', `${horizontalOrigin} ${verticalOrigin}`);
+      // The figure stays put, so only the original rectangle responds to the pointer.
+      const chapter = item.closest('.project-chapter, .project-board');
+      const frame = chapter.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(chapter).paddingLeft);
+      const bounds = item.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= innerHeight) return collapse();
+      const width = image.offsetWidth, height = image.offsetHeight;
+      if (!width || !height) return;
+      const inset = Math.max(16, innerHeight * .04);
+      const top = Math.max(inset, (header?.offsetHeight || 0) + 8);
+      const scale = Math.max(1, Math.min(3, (frame.width - 2 * margin) / width, (innerHeight - top - inset) / height));
+      const shift = (start, size, min, max) =>
+        Math.max(min, Math.min(start - size * (scale - 1) / 2, max - size * scale)) - start;
+      const x = shift(bounds.left, width, frame.left + margin, frame.right - margin);
+      const y = shift(bounds.top, height, top, innerHeight - inset);
+      item.style.setProperty('--zoom-transform', `translate(${x}px, ${y}px) scale(${scale})`);
       item.classList.add('image-expanded');
     };
     const collapse = () => item.classList.remove('image-expanded');
-    item.addEventListener('pointerenter', expand);
-    item.addEventListener('pointerleave', collapse);
+    item.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch' || item.tabIndex < 0) expand();
+    });
+    item.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch' || item.tabIndex < 0) collapse();
+    });
     item.addEventListener('focusin', expand);
     item.addEventListener('focusout', collapse);
+    item.addEventListener('keydown', event => {
+      if (event.key === 'Escape') item.blur();
+    });
+    const refresh = () => {
+      if (item.classList.contains('image-expanded')) expand();
+    };
+    window.addEventListener('resize', refresh);
+    window.addEventListener('scroll', refresh, { passive: true });
   });
 }
 
