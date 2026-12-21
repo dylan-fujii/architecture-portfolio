@@ -7,7 +7,7 @@ const projects = {
   joinery: {
     projectType: "“Missing-Middle” housing", completed: 2026,
     openingTitle: "The Joinery",
-    detailHero: "assets/images/joinery-site-context.png",
+    detailHero: "assets/images/joinery-site-context-hero.png",
     heroAlt: "The Joinery in relation to Ball State and the Village, with pedestrian routes and four connections to the surrounding neighborhood",
     credits: "Dylan Fujii and Amari Robertson",
     awardUrl: "https://www.acsa-arch.org/winners-announced-for-2026-timber-in-the-city-6-urban-habitats-competition/",
