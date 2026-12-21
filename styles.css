@@ -73,141 +73,105 @@
 .collection-statement{max-width:45rem;margin-top:3rem;font-size:clamp(1.05rem,1.65vw,1.45rem);line-height:1.48;letter-spacing:-.035em}.collection-statement p{margin:0 0 1rem}.collection-statement strong{font-weight:600}.portfolio-grid-projects .project-tile-featured{grid-column:auto}.portfolio-grid-projects .project-tile-featured h3{font-size:1.12rem}.portfolio-grid-projects .project-tile figure{aspect-ratio:16/10}.portfolio-grid-projects .project-tile figure img{height:100%;object-fit:cover}
 @media(max-width:760px){.collection-statement{margin-top:2.2rem}.portfolio-grid-projects .project-tile-featured{grid-column:auto}}
 
-/* A project opens with the whole image. The text gets its natural height,
-   then the image uses the remaining viewport without ever clipping the work. */
-body:has(#project-page) { --project-nav: clamp(3.5rem, 8.5svh, 4.875rem); }
+/* Cover: the caption sizes itself. The rest of the visible page is the image. */
+body:has(#project-page) { --project-nav: clamp(3rem, 7.5svh, 4.875rem); }
 body:has(#project-page) .site-header { height: var(--project-nav); }
 .project-intro {
-  --hero-ratio: 1.6;
-  --spread: min(92vw, clamp(45rem, 96svh, 108rem));
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1rem, 2.75svh, 2.5rem);
   min-height: calc(100svh - var(--project-nav));
-  padding: clamp(.9rem, 2.5svh, 2rem) 4vw clamp(1.35rem, 3svh, 3.5rem);
+  min-height: calc(100dvh - var(--project-nav));
+  display: grid;
+  grid-template-rows: 1fr auto;
 }
-.project-intro--steel, .project-intro--tectonics, .project-intro--inverse { --hero-ratio: 1; }
-.project-intro--altadena {
-  --hero-ratio: calc(16 / 9);
-  --spread: min(92vw, clamp(45rem, 106.67svh, 120rem));
-}
-.project-intro .project-page-hero {
-  flex: 1 0 auto;
-  min-height: min(25svh, 14rem);
-  max-height: min(64svh, calc(var(--spread) / var(--hero-ratio)));
-  padding: 0;
-  position: relative;
-}
-.project-intro .project-page-hero figure {
-  position: absolute;
-  inset: 0;
-  margin: auto;
+.project-page-hero { position: relative; min-height: 35svh; }
+.project-page-hero figure { position: absolute; inset: 0; margin: 0; }
+.project-page-hero img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
 }
-.project-intro .project-page-hero img { width: 100%; height: 100%; object-fit: contain; }
-.project-intro .project-page-hero .project-hero-swap {
-  width: auto;
-  aspect-ratio: 16 / 9;
-  max-width: 100%;
-  cursor: pointer;
+.project-page-hero .project-hero-swap { cursor: pointer; }
+.project-intro--joinery { --focus: 62% 53%; }
+.project-intro--gallery { --focus: 52% 54%; }
+.project-intro--bolt { --focus: 60% 52%; }
+.project-intro--highechelon { --focus: 58% 62%; }
+.project-intro--uniformed { --focus: 56% 58%; }
+/* Preserve the extremities of models, collages and drawings in their original aspect ratio. */
+:is(.project-intro--steel, .project-intro--tectonics, .project-intro--inverse) img { object-fit: contain; }
+@media (orientation: portrait) {
+  .project-intro--joinery { --focus: 83% 53%; }
+  .project-intro--uniformed { --focus: 34% 58%; }
+  .project-intro--highechelon { --focus: 65% 62%; }
 }
-.project-intro .project-summary {
-  display: grid;
-  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
-  gap: clamp(1.5rem, 5svh, 4.5rem);
-  align-items: start;
-  width: var(--spread);
-  margin: 0 auto;
-  padding: 0;
-  border: 0;
+/* Only trim the dark backdrop when the entire model fits. */
+@media (min-aspect-ratio: 9/20) and (max-aspect-ratio: 3/4) {
+  .project-intro--tectonics img { object-fit: cover; object-position: 45% center; }
 }
-.project-summary h1 {
+.project-heading {
+  padding: clamp(.85rem, 2.5svh, 2rem) 4vw clamp(1.1rem, 3.1svh, 2.6rem);
+}
+.project-heading h1 {
   font-weight: 500;
-  font-size: clamp(2.1rem, min(4vw, 5.25svh), 5.4rem);
+  font-size: clamp(2rem, min(4.5vw, 6svh), 5.4rem);
+  line-height: 1.01;
   letter-spacing: -.065em;
-  line-height: .99;
   text-wrap: balance;
   margin: 0;
 }
+.project-heading p {
+  margin: .55em 0 0;
+  font-size: clamp(.98rem, 1.32vw, 1.5rem);
+  letter-spacing: -.02em;
+  color: var(--slate);
+  line-height: 1.3;
+}
+@media (max-width: 760px) {
+  .project-heading { padding-inline: 5vw; }
+  .project-heading h1 { font-size: clamp(1.8rem, 8.4vw, 3.2rem); }
+}
+@media (max-height: 520px) {
+  body:has(#project-page) { --project-nav: 2.75rem; }
+  .project-heading { padding-block: .65rem .85rem; }
+  .project-heading h1 { font-size: clamp(1.4rem, 4vw, 2rem); }
+  .project-heading p { font-size: .9rem; margin-top: .25em; }
+}
+
+/* Supporting material begins on the next scroll. */
+.project-summary {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: start;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 5vw, 6rem) 4vw;
+  border-top: 1px solid var(--line);
+}
 .project-award, .project-credits {
-  margin: .85em 0 0;
-  font-size: clamp(.9rem, min(1.25vw, 1.95svh), 1.3rem);
-  line-height: 1.35;
+  margin: 0;
+  font-size: var(--reading-size);
+  line-height: 1.4;
   letter-spacing: -.02em;
 }
 .project-award { font-weight: 600; }
-.project-award a { text-decoration: none; }
-.project-award a:is(:hover, :focus-visible) { text-decoration: underline; }
 .project-credits { margin-top: .5em; }
 .opening-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .opening-link:hover { color: var(--slate); }
-.opening-link span { white-space: nowrap; }
 .project-summary dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .32em 1.6em;
-  margin: 1.25em 0 0;
-  border: 0;
-  max-width: none;
-  font-size: clamp(.79rem, min(1vw, 1.68svh), 1.08rem);
+  display: grid;
+  gap: .5em;
+  font-size: clamp(.85rem, 1.1vw, 1.08rem);
+  margin: 0;
 }
-.project-summary dl div { display: flex; align-items: baseline; gap: .65em; padding: 0; border: 0; }
+.project-summary p + dl { margin-top: 1.25em; }
+.project-summary dl div { display: grid; grid-template-columns: 4.5em 1fr; align-items: baseline; }
 .project-summary dt { font: .84em/1.4 var(--mono); text-transform: uppercase; letter-spacing: .045em; color: var(--slate); }
-.project-intro .project-summary dd { margin: 0; font-size: inherit; line-height: 1.35; text-wrap: pretty; }
-.project-description {
-  font-size: clamp(.97rem, min(1.36vw, 1.92svh), 1.45rem);
-  line-height: 1.43;
-  letter-spacing: -.015em;
-  text-wrap: pretty;
-}
+.project-summary dd { margin: 0; line-height: 1.4; text-wrap: pretty; }
+.project-description { font-size: var(--reading-size); line-height: 1.55; letter-spacing: -.015em; text-wrap: pretty; }
 .project-description p { margin: 0; }
-.project-description p + p { margin-top: .6em; }
-@media (orientation: portrait), (max-width: 760px) and (min-height: 560px) {
-  .project-intro {
-    --hero-max: min(49svh, calc(90vw / var(--hero-ratio)));
-    padding: clamp(1rem, 2.5svh, 2rem) 5vw clamp(2rem, 5svh, 4rem);
-    gap: clamp(1.25rem, 3svh, 2.25rem);
-  }
-  .project-intro .project-page-hero { max-height: var(--hero-max); min-height: min(22svh, var(--hero-max)); }
-  .project-intro .project-summary { width: 100%; grid-template-columns: 1fr; gap: 1.1rem; }
-  .project-summary h1 { font-size: clamp(1.95rem, 8.5vw, 3.2rem); line-height: 1.02; }
-  .project-summary dl { margin-top: .85em; }
-  .project-description { font-size: clamp(1rem, 2.2vw, 1.34rem); line-height: 1.45; }
-}
-@media (max-width: 540px) and (min-height: 780px) {
-  .project-intro { gap: 3.6svh; padding-top: 3svh; }
-  .project-intro .project-summary { gap: 1.4rem; }
-  .project-description { font-size: clamp(1rem, 4.25vw, 1.125rem); }
-}
-@media(max-height: 720px) {
-  .project-intro { padding-block: .85rem 1.35rem; gap: 1rem; }
-  .project-intro .project-summary { row-gap: .8rem; }
-  .project-description { font-size: .95rem; line-height: 1.37; }
-  .project-summary dl { margin-top: .75em; }
-  .project-award { margin-top: .6em; }
-}
-@media (max-height: 620px) {
-  body:has(#project-page) { --project-nav: 3rem; }
-  .project-intro { padding-block: .6rem .85rem; gap: .8rem; }
-  .project-summary h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
-  .project-description { font-size: .92rem; line-height: 1.33; }
-  .project-summary dl { font-size: .75rem; margin-top: .6em; }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  .project-intro .project-summary { gap: 1rem; grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); }
-  .project-summary h1 { font-size: clamp(1.35rem, 3vw, 1.85rem); }
-  .project-intro .project-page-hero { min-height: 24svh; }
-  .project-intro--altadena .project-page-hero .hero-hover-prompt { font-size: .75rem; padding: .25rem; bottom: .45rem; right: .45rem; }
-}
-@media (max-height: 370px), (max-height: 540px) and (max-width: 375px) {
-  body:has(#project-page) { --project-nav: 2.75rem; }
-  .project-intro { gap: .6rem; padding-block: .5rem; }
-  .project-intro .project-summary { row-gap: .6rem; }
-  .project-intro .project-page-hero { min-height: 20svh; }
-  .project-description { font-size: .875rem; line-height: 1.32; }
-  .project-description p + p { margin-top: .35em; }
-  .project-credits, .project-award { margin-top: .35em; font-size: .84rem; }
+.project-description p + p { margin-top: .7em; }
+@media (max-width: 760px) {
+  .project-summary { grid-template-columns: 1fr; padding-inline: 5vw; gap: 1.5rem; }
 }
 
 /* Navigation returns with an upward scroll and stays aligned at the right. */
@@ -215,7 +179,7 @@ body:has(#project-page) .site-header { height: var(--project-nav); }
 @media(max-width:760px){.site-header{display:flex}.site-header nav{margin-left:auto}}
 
 /* Fire-Proof Altadena: the fire condition appears only on intentional hover. */
-.project-tile .tile-hover-image,.project-page-hero .project-hero-hover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;pointer-events:none}.project-tile:hover .tile-hover-image,.project-tile:focus-visible .tile-hover-image{opacity:1}.project-page-hero figure{position:relative}.project-page-hero .project-hero-main{position:relative;z-index:0}.project-page-hero .project-hero-hover{z-index:1}
+.project-tile .tile-hover-image,.project-page-hero .project-hero-hover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;pointer-events:none}.project-tile:hover .tile-hover-image,.project-tile:focus-visible .tile-hover-image{opacity:1}.project-page-hero .project-hero-main{position:relative;z-index:0}.project-page-hero .project-hero-hover{z-index:1}
 
 /* Index refinement: a quiet metadata layer keeps the image, year, and studio legible. */
 .portfolio-grid{gap:clamp(1rem,1.6vw,1.7rem)}.project-tile figure{isolation:isolate}.project-tile h3{margin:.8rem 0 0;font-size:1.05rem;letter-spacing:-.04em;font-weight:500}.tile-overlay{align-items:flex-start;justify-content:flex-end;gap:.4rem;padding:1.15rem;background:rgba(255,255,255,.78);color:var(--ink)!important;font-weight:400!important;line-height:1!important;text-align:left}.tile-year{display:block;font-size:clamp(1.55rem,3.2vw,3.65rem);letter-spacing:-.08em;font-weight:500;line-height:.88}.tile-studio{display:block;max-width:16rem;color:var(--slate);font:.59rem/1.35 var(--mono);font-weight:400;letter-spacing:.07em;text-transform:uppercase}.project-tile:hover .tile-overlay,.project-tile:focus-visible .tile-overlay{opacity:1}.project-tile:hover h3,.project-tile:focus-visible h3{color:var(--ink)}
@@ -260,11 +224,11 @@ body{font-size:var(--reading-size)}
 .project-tile-altadena{grid-column:span 1}
 .project-tile-altadena figure{width:100%;aspect-ratio:16/10}
 .project-tile-altadena figure .tile-hero-image,.project-tile-altadena figure .tile-hover-image{width:100%;height:100%;object-fit:cover}
-.hero-hover-prompt{position:absolute;right:1rem;bottom:1rem;z-index:2;color:#fff;font:.64rem var(--mono);letter-spacing:.07em;text-transform:uppercase;text-shadow:0 1px 10px rgba(0,0,0,.7);pointer-events:none}
+
 .back-to-top{position:fixed;right:4vw;bottom:2rem;z-index:40;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:.65rem .8rem;font:var(--caption-size) var(--mono);letter-spacing:.03em;cursor:pointer;opacity:0;transform:translateY(1rem);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .back-to-top.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}
 .back-to-top:hover{background:var(--ink);color:#fff}
-@media(max-width:760px){.site-header nav,.home-link{font-size:.95rem}.back-to-top{right:5vw;bottom:1.25rem}.hero-hover-prompt{right:.75rem;bottom:.75rem;font-size:.58rem}}
+@media(max-width:760px){.site-header nav,.home-link{font-size:.95rem}.back-to-top{right:5vw;bottom:1.25rem}}
 
 /* About is a quiet two-part portrait: biography at left, studio evidence at right. */
 .about-page{max-width:1440px;grid-template-columns:minmax(0,1.05fr) minmax(16rem,.7fr);gap:clamp(3rem,8vw,10rem);align-items:center}
@@ -331,11 +295,11 @@ body{font-size:var(--reading-size)}
 
 /* Fire-Proof Altadena announces its two-state hero before the interaction. */
 .project-tile-altadena .tile-hover-prompt{position:absolute;right:clamp(.7rem,1.2vw,1.25rem);bottom:clamp(.7rem,1.2vw,1.25rem);z-index:4;max-width:calc(100% - 1.4rem);padding:.38rem .5rem;background:rgba(0,0,0,.3);color:#fff;font:500 clamp(.78rem,.67rem + .24vw,1.08rem)/1.15 var(--sans);letter-spacing:-.015em;text-shadow:0 1px 10px rgba(0,0,0,.62);pointer-events:none}
-.project-intro--altadena .hero-hover-prompt{right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);padding:.5rem .7rem;background:rgba(0,0,0,.25);font:500 clamp(1rem,.72rem + .55vw,1.7rem)/1.1 var(--sans);letter-spacing:-.025em;text-transform:none}
+
 .project-page-hero .project-hero-swap:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .project-page-hero .project-hero-swap.is-hover-revealed .project-hero-hover { opacity: 1; }
 @media (hover: hover) {
   .project-page-hero .project-hero-swap:hover .project-hero-hover { opacity: 1; }
 }
 @media(max-width:1080px){.about-home{grid-template-columns:1fr;gap:3rem;padding:13vw 5vw 17vw}.about-home-copy{position:static;max-width:42rem}.about-collage{max-width:52rem;width:100%;padding-top:0}}
-@media(max-width:760px){.about-home{gap:2.75rem;padding-top:15vw}.about-home-copy h1{font-size:clamp(3rem,15vw,5.2rem);margin-bottom:2.3rem}.about-links{margin-top:2.25rem;gap:.8rem}.about-link{font-size:.94rem}.project-tile-altadena .tile-hover-prompt{font-size:.78rem}.project-intro--altadena .hero-hover-prompt{font-size:1.12rem}}
+@media(max-width:760px){.about-home{gap:2.75rem;padding-top:15vw}.about-home-copy h1{font-size:clamp(3rem,15vw,5.2rem);margin-bottom:2.3rem}.about-links{margin-top:2.25rem;gap:.8rem}.about-link{font-size:.94rem}.project-tile-altadena .tile-hover-prompt{font-size:.78rem}}

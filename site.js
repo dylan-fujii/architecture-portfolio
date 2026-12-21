@@ -74,12 +74,12 @@ function collectionPage() {
   }
 }
 
-// Every project opens with the full image, then its title, credits and introduction.
+// Keep the cover separate from the project notes that follow it.
 function projectOpening(project, id) {
   const { hero, detailHero, heroHover, title, year, tools, note, links = [] } = project;
   const studio = studioByProject[id];
   const details = [
-    [project.category === 'Internship' ? 'Practice' : 'Year', year],
+    [project.category === 'Internship' ? 'Practice' : 'Term', year === String(project.completed) ? null : year],
     ['Studio', studio],
     ['Tools', tools?.replace('Rhino 7', 'Rhino\u00a07')]
   ].filter(([, value]) => value);
@@ -98,22 +98,25 @@ function projectOpening(project, id) {
     <div class="project-page-hero">
       <figure${heroHover ? ' class="project-hero-swap" tabindex="0" role="button" aria-label="Reveal alternate project rendering" aria-pressed="false"' : ''}>
         <img class="project-hero-main" src="${detailHero || hero}" alt="${project.heroAlt || title}" fetchpriority="high">
-        ${heroHover ? `<img class="project-hero-hover" src="${heroHover}" alt=""><span class="hero-hover-prompt">${matchMedia('(hover: hover)').matches ? 'Hover over image' : 'Tap image'}</span>` : ''}
+        ${heroHover ? `<img class="project-hero-hover" src="${heroHover}" alt="">` : ''}
       </figure>
     </div>
-    <div class="project-summary">
-      <header>
-        <h1 id="project-title">${project.openingTitle || title}</h1>
+    <header class="project-heading">
+      <h1 id="project-title">${project.openingTitle || title}</h1>
+      <p>${project.projectType || project.category}, ${project.completed || project.yearLabel || year}</p>
+    </header>
+  </section>
+  <section class="project-summary" aria-label="Project details">
+      <div>
         ${recognition ? `<p class="project-award">${recognition}</p>` : ''}
         ${project.credits ? `<p class="project-credits">${project.credits}</p>` : ''}
         ${details.length ? `<dl>${details.map(([key, value]) =>
           `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
-      </header>
+      </div>
       <div class="project-description">
         ${paragraphs.map(p => `<p>${p}</p>`).join('')}
         ${references.join(' ')}
       </div>
-    </div>
   </section>`;
 }
 
