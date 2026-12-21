@@ -17,8 +17,9 @@
   const words = title.split(' ');
   const lines = (breaks[nextId] || []).map(count => words.splice(0, count).join(' '));
   lines.push(words.join(' '));
-  const image = ['steel', 'tectonics', 'inverse'].includes(nextId)
-    ? `assets/transitions/${nextId}-wide.webp` : `assets/sketchbook/${nextId}.webp`;
+  const image = nextId === 'joinery' ? projects.joinery.hero :
+    ['steel', 'tectonics', 'inverse'].includes(nextId)
+      ? `assets/transitions/${nextId}-wide.webp` : `assets/sketchbook/${nextId}.webp`;
   const preview = document.createElement('a');
   preview.className = 'next-project';
   preview.href = `collection.html?collection=student#${anchor}`;

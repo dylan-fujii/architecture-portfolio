@@ -1,6 +1,7 @@
 // The mobile catalogue and the sketchbook share a single project order.
 function setupSketchbook(target, collection, showGrid) {
-  const desktop = matchMedia('(min-width: 960px) and (min-height: 600px)');
+  // A mouse or trackpad keeps the book available even in a narrow window.
+  const desktop = matchMedia('(any-pointer: fine), (hover: hover), (min-width: 960px) and (min-height: 600px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const topButton = document.querySelector('.back-to-top');
   const { groups, sheets } = workOrder(collection);
@@ -49,7 +50,7 @@ function setupSketchbook(target, collection, showGrid) {
         <p>${project.description}</p>
         <span class="sheet-enter">View project <span aria-hidden="true">↗</span></span>
       </div>
-      <figure class="sheet-image"><img src="${image(id)}" alt="${project.title}" fetchpriority="${i ? 'low' : 'auto'}">${swap}</figure>
+      <figure class="sheet-image"><img src="${id === 'joinery' ? project.hero : image(id)}" alt="${project.title}" fetchpriority="${i ? 'low' : 'auto'}">${swap}</figure>
     </a>`;
   }
 
@@ -179,9 +180,11 @@ function setupSketchbook(target, collection, showGrid) {
     let turned = false;
     window.addEventListener('wheel', event => {
       if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      const copy = event.target.closest('.sheet-copy');
       const direction = Math.sign(event.deltaY);
-      if (copy && (direction > 0 ? copy.scrollTop + copy.clientHeight < copy.scrollHeight - 1 : copy.scrollTop > 0)) return;
+      for (const region of ['.sheet-copy p', '.sheet-copy']) {
+        const copy = event.target.closest(region);
+        if (copy && (direction > 0 ? copy.scrollTop + copy.clientHeight < copy.scrollHeight - 1 : copy.scrollTop > 0)) return;
+      }
       const now = performance.now();
       if (arriving) {
         if (event.cancelable) event.preventDefault();
@@ -206,9 +209,10 @@ function setupSketchbook(target, collection, showGrid) {
       }
     }, { passive: false, signal });
     window.addEventListener('resize', () => {
-      if (arriving) {
+      if (turning || arriving) {
         arriving = false;
         turning?.cancel();
+        turning = null;
         pages.forEach(page => page.classList.remove('is-turning', 'is-under'));
       }
       if (desktop.matches) go(current);

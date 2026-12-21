@@ -122,12 +122,12 @@ function projectOpening(project, id) {
 
 function joineryChapters() {
   return `
-  <section class="joinery-concept"><div class="joinery-concept-copy"><p class="eyebrow">01 / Concept</p><h2>Live-Work Walk-Up Housing</h2><p>As the Village faces change through new development from Ball State, the Joinery responds to changing conditions through a form that fits its context while using durable, resilient materials.</p></div><figure class="joinery-parti"><img src="assets/images/joinery-parti-and-concept.png" alt="Scale, lighting, circulation, user privacy, and public-private parti diagrams"></figure><figure class="joinery-history"><img src="assets/images/joinery-village-timeline.png" alt="Historical Village timeline"></figure></section>
-  <section class="joinery-context joinery-context--axon"><header><p class="eyebrow">02 / Site</p><h2>Site + context</h2></header><figure><img src="assets/images/joinery-site-context-cropped.png" alt="The relation between the Joinery, Ball State University, and the Village"></figure></section>
+  <section class="joinery-concept"><div class="joinery-concept-copy"><p class="eyebrow">01 / Concept</p><h2>Live-Work Walk-Up Housing</h2><p>As the Village faces change through new development from Ball State, the Joinery responds to changing conditions through a form that fits its context while using durable, resilient materials.</p></div><figure class="joinery-parti"><img src="assets/images/joinery-parti-scale.png" alt="Scale, lighting, circulation, user privacy, and public-private parti diagrams"></figure><figure class="joinery-history"><img src="assets/images/joinery-village-timeline.png" alt="Historical Village timeline"></figure></section>
+  <section class="joinery-context"><header><p class="eyebrow">02 / Street view</p><h2>Balconies + parking</h2></header><figure><img src="assets/images/joinery-render-3.png" alt="Timber balconies above ground-level parking at the street corner"></figure></section>
   <section class="joinery-isonometric"><header><p class="eyebrow">03 / Building systems</p><h2>Spatial planning</h2></header><figure><img src="assets/images/joinery-labeled-isonometric-cropped.png" alt="Labeled isonometric building diagram with solar-assisted HVAC"></figure></section>
   <section class="joinery-catalogue"><header><p class="eyebrow">04 / Technical catalogue</p><h2>Drawings + models</h2><p>Hover over an image to study the full drawing.</p></header><div class="joinery-catalogue-grid">
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-physical-model-context.png" alt="Physical model showing the Joinery structure"></div>
-    <div class="joinery-catalogue-item"><img src="assets/images/joinery-glue-fujii-robertson4.png" alt="Village Joinery visualization"></div>
+    <div class="joinery-catalogue-item" tabindex="0"><figure class="village-photo"><img src="assets/images/joinery-village-historic.png" alt="Historic street scene in the Village"><figcaption>Historic Village Scale</figcaption></figure></div>
     <div class="joinery-catalogue-item"><img src="assets/images/timber-p03-12.jpg" alt="Structural drawing"></div>
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-natural-ventilation-axon.png" alt="Building axonometric explaining natural ventilation"></div>
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-roof-cladding-centered.png" alt="Roof assembly axonometric with material schedule"></div>
@@ -135,7 +135,7 @@ function joineryChapters() {
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-hvac-spatial-planning.png" alt="HVAC spatial planning diagram"></div>
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-concept-studies.png" alt="The concept studies"></div>
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-physical-model.png" alt="Physical model photograph"></div>
-    <div class="joinery-catalogue-preview" aria-hidden="true"><img alt=""></div>
+    <div class="joinery-catalogue-preview" aria-hidden="true"></div>
   </div></section>`;
 }
 
@@ -229,14 +229,12 @@ function constrainImageZoom() {
 function joineryCataloguePreview() {
   document.querySelectorAll('.joinery-catalogue-grid').forEach((grid) => {
     const preview = grid.querySelector('.joinery-catalogue-preview');
-    const previewImage = preview?.querySelector('img');
-    if (!preview || !previewImage) return;
+    if (!preview) return;
     grid.querySelectorAll('.joinery-catalogue-item').forEach((item) => {
       const image = item.querySelector('img');
       if (!image) return;
       const show = () => {
-        previewImage.src = image.currentSrc || image.src;
-        previewImage.alt = image.alt;
+        preview.replaceChildren(item.firstElementChild.cloneNode(true));
         preview.classList.add('is-visible');
       };
       const hide = () => preview.classList.remove('is-visible');
