@@ -12,13 +12,13 @@
   // Word counts set the line breaks without duplicating project names.
   const breaks = {
     joinery: [4], gallery: [2], uniformed: [1], bolt: [1], highechelon: [1],
-    steel: [2], inverse: [1, 1], altadena: [1]
+    steel: [2], altadena: [1]
   };
   const words = title.split(' ');
   const lines = (breaks[nextId] || []).map(count => words.splice(0, count).join(' '));
   lines.push(words.join(' '));
   const image = nextId === 'joinery' ? projects.joinery.hero :
-    ['steel', 'tectonics', 'inverse'].includes(nextId)
+    ['steel', 'tectonics'].includes(nextId)
       ? `assets/transitions/${nextId}-wide.webp` : sketchbookImage(nextId);
   const preview = document.createElement('a');
   preview.className = 'next-project';

@@ -258,6 +258,12 @@ body{font-size:var(--reading-size)}
 
 /* Shared controls match the reading scale and keep enlarged studies inside the page field. */
 .site-header nav,.home-link{font-size:var(--reading-size)}
+@media (min-width: 761px) {
+  .site-header nav, .site-header .home-link {
+    font: 600 clamp(19px, 1.6vw, 34px)/1.12 var(--sans);
+    letter-spacing: -.04em;
+  }
+}
 .project-tile-altadena{grid-column:span 1}
 .project-tile-altadena figure{width:100%;aspect-ratio:16/10}
 .project-tile-altadena figure .tile-hero-image,.project-tile-altadena figure .tile-hover-image{width:100%;height:100%;object-fit:cover}

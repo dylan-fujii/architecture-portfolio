@@ -31,8 +31,6 @@
   color: white;
   background: var(--black);
   border-bottom: 1px solid var(--rule);
-  font: 610 clamp(19px, 1.6vw, 34px)/1.12 var(--sans);
-  letter-spacing: -.04em;
 }
 .book-open .site-header nav a { padding-block: .4em; text-underline-offset: .24em; }
 .book-open .site-header nav a:is(:hover,[aria-current]) {
@@ -187,7 +185,6 @@
     border: none;
     box-shadow: inset 0 -1px var(--line);
   }
-  .book-open .home-link { font-size: var(--regular); }
   .book-open .site-header nav { width: var(--rail); }
   .book-stage {
     grid-template-columns: minmax(0, 1fr) var(--rail);
@@ -269,7 +266,7 @@
 }
 @media (max-width: 870px) {
   .book-open .site-header { padding-right: 0; }
-  .book-open .site-header nav { padding-inline: 3vw; font-size: clamp(15px, 3.9vw, 19px); }
+  .book-open .site-header nav { padding-inline: 3vw; }
   .index-toggle { display: block; font-size: .85em; }
   .book-index {
     display: none;

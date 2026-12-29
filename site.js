@@ -34,7 +34,6 @@ const studioByProject = {
   bolt: 'MEGAN PHILLIPE',
   highechelon: 'SEAN BURNS',
   tectonics: 'SEAN BURNS',
-  inverse: 'SEAN BURNS',
   gallery: 'JUN MYUNG',
   steel: 'ROY KIM',
   altadena: 'ROY KIM'
@@ -150,7 +149,6 @@ const projectChapters = {
   uniformed: [["01", "Building study", [0, 1]], ["02", "Parti diagram", [2]], ["03", "Site: Broad Ripple, IN", [3]], ["04", "Visualizations", [4, 5, 6]]],
   steel: [["01 / Manifesto", "Steel as a material and idea", [0]], ["02 / Process", "Tectonic manual + Rhino study", [1, 2]], ["03 / Initial Collage", "Abstract Collage", [3]]],
   tectonics: [["01 / Material study", "Physical model", [0]], ["02 / Section", "Section cuts", [1, 2]]],
-  inverse: [["01 / Inversion", "Exploded study model", [0]]],
   altadena: [["01", "Natural disaster: fire", [0, 1]], ["02", "Exploded axon", [2]], ["03", "Section studies", [3, 4]]],
   mulberry: [["01 / Documentation", "Construction detail drawing", [0]]],
   southbend: [["01 / Site analysis", "Experience map", [0]]],
@@ -172,6 +170,10 @@ function projectPage() {
   const target = document.querySelector('#project-page');
   if (!target) return;
   const id = new URLSearchParams(location.search).get('project') || 'joinery';
+  if (id === 'inverse') {
+    location.replace('collection.html?collection=student#architectural-studies');
+    return;
+  }
   const project = projects[id] || projects.joinery;
   document.title = `${project.title} | Dylan Fujii`;
   const opening = projectOpening(project, id);
