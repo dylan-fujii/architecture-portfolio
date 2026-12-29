@@ -41,7 +41,7 @@ const studioByProject = {
 };
 
 function sketchbookImage(id) {
-  return `assets/sketchbook/${id}.webp${id === 'bolt' ? '?v=street08c' : ''}`;
+  return `assets/sketchbook/${id}.webp${id === 'bolt' ? '?v=c3c36455' : ''}`;
 }
 
 function workOrder(collection) {
