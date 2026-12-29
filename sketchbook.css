@@ -6,7 +6,6 @@
 }
 
 .book-open {
-  --header: clamp(4rem, 8.5dvh, 6rem);
   --gutter: 4vw;
   --label: clamp(.75rem, .54rem + .31vw, 1.15rem);
   --button: clamp(.83rem, .54rem + .42vw, 1.45rem);
@@ -15,7 +14,6 @@
   scroll-snap-type: y mandatory;
 }
 .book-open .site-header {
-  height: var(--header);
   transform: none;
   transition: none;
 }
@@ -230,7 +228,7 @@ html:has(.project-tile:target, .media-section:target) { scroll-behavior: auto; }
 }
 /* Keep the same stack and page controls in a resized desktop window. */
 @media (max-width: 959px), (max-height: 599px) {
-  .book-open { --header: clamp(2.75rem, 8dvh, 4rem); --button: clamp(.72rem, 1.5vw, .84rem); --label: .69rem; }
+  .book-open { --button: clamp(.72rem, 1.5vw, .84rem); --label: .69rem; }
   .book-controls { padding-block: clamp(.45rem, 1.6dvh, .9rem); }
   .book-controls button { min-height: 36px; padding: .6em .78em; white-space: nowrap; }
   .sheet { padding-block: 2.2dvh; }

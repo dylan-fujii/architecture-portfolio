@@ -1,12 +1,6 @@
 /* Desktop Work only. The phone catalogue doesn't mount the sketchbook. */
 .portfolio-grid-projects .project-tile-bolt figure img { object-fit: contain; }
 @font-face {
-  font-family: WorkGeist;
-  src: url("assets/fonts/Geist.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
-@font-face {
   font-family: WorkMono;
   src: url("assets/fonts/GeistMono.woff2") format("woff2");
   font-weight: 400 600;
@@ -16,7 +10,7 @@
   --sans: WorkGeist, Geist, Arial, sans-serif;
   --mono: WorkMono, "Geist Mono", monospace;
   --rail: clamp(246px, 20vw, 552px);
-  --inset: clamp(16px, 1.36vw, 42px);
+  --inset: var(--nav-edge);
   --black: #101010;
   --rule: #404040;
   --muted: #bcbcbc;
@@ -24,15 +18,10 @@
   --small: clamp(10px, .78vw, 15px);
 }
 .book-open .site-header nav {
-  height: 100%;
-  padding-inline: var(--inset);
-  justify-content: flex-end;
-  gap: 2.2vw;
   color: white;
   background: var(--black);
-  border-bottom: 1px solid var(--rule);
+  box-shadow: inset 0 -1px var(--rule);
 }
-.book-open .site-header nav a { padding-block: .4em; text-underline-offset: .24em; }
 .book-open .site-header nav a:is(:hover,[aria-current]) {
   color: white;
   text-decoration: underline;
@@ -172,18 +161,12 @@
 
 @media (min-width: 871px) {
   .book-open {
-    --header: clamp(54px, 8.5dvh, 96px);
     --foot: clamp(62px, 9.3dvh, 110px);
-    --pad: 2.8vw;
+    --pad: var(--brand-edge);
     --gutter: 2vw;
     --label: var(--small);
     --button: clamp(12px, .92vw, 18px);
     --line: #d5d5d3;
-  }
-  .book-open .site-header {
-    padding: 0 0 0 var(--pad);
-    border: none;
-    box-shadow: inset 0 -1px var(--line);
   }
   .book-open .site-header nav { width: var(--rail); }
   .book-stage {
@@ -251,7 +234,7 @@
   }
 }
 @media (min-width: 871px) and (max-width: 1150px) {
-  .book-open { --pad: 2.45vw; --gutter: 1.8vw; --button: 11px; }
+  .book-open { --gutter: 1.8vw; --button: 11px; }
   .book-controls { grid-template-columns: auto 1fr auto; }
   .book-position { justify-self: center; }
   .book-controls button { padding: .65em; }
@@ -265,9 +248,7 @@
   .index-footer { height: 44px; }
 }
 @media (max-width: 870px) {
-  .book-open .site-header { padding-right: 0; }
-  .book-open .site-header nav { padding-inline: 3vw; }
-  .index-toggle { display: block; font-size: .85em; }
+  .index-toggle { display: block; order: -1; font-size: .85em; }
   .book-index {
     display: none;
     position: absolute;
