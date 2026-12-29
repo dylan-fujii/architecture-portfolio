@@ -6,7 +6,8 @@ function setupSketchbook(target, collection, showGrid) {
   const topButton = document.querySelector('.back-to-top');
   const { groups, sheets } = workOrder(collection);
   const number = n => String(n).padStart(2, '0');
-  const image = name => `assets/sketchbook/${name}.webp`;
+  const image = sketchbookImage;
+  const sheetImage = id => id === 'joinery' ? projects[id].hero : image(id);
   let closeBook;
 
   function takeArrival() {
@@ -45,13 +46,38 @@ function setupSketchbook(target, collection, showGrid) {
     return `<a class="sheet sheet-project" href="project.html?project=${id}" aria-label="View project — ${project.title}" inert>
       <div class="sheet-copy">
         <div class="sheet-category">${number(i + 1)} &nbsp;/&nbsp; ${group}</div>
-        <h2>${project.title}</h2>
+        <h2>${id === 'joinery' ? project.title.replace(': ', ':<br>') : project.title}</h2>
         <div class="sheet-studio">${project.yearLabel || project.year} &nbsp;·&nbsp; Studio ${studioByProject[id]}</div>
         <p>${project.description}</p>
         <span class="sheet-enter">View project <span aria-hidden="true">↗</span></span>
       </div>
-      <figure class="sheet-image"><img src="${id === 'joinery' ? project.hero : image(id)}" alt="${project.title}" fetchpriority="${i ? 'low' : 'auto'}">${swap}</figure>
+      <figure class="sheet-image"><img src="${sheetImage(id)}" alt="${project.title}" fetchpriority="${i ? 'low' : 'auto'}">${swap}</figure>
     </a>`;
+  }
+
+  function contents() {
+    let page = 0;
+    const sections = groups.map(group => {
+      const first = page + 1;
+      const rows = group.ids.map(id => {
+        const project = projects[id];
+        return `<button type="button" class="index-row" data-page="${++page}">
+          <span class="index-number">${number(page)}</span>
+          <span>${project.title}<small>${project.projectType}</small></span>
+        </button>`;
+      }).join('');
+      return `<section><h3>${group.title}<span>${number(first)} – ${number(page)}</span></h3>${rows}</section>`;
+    }).join('');
+    return `<aside class="book-index" id="book-index" aria-label="Table of contents">
+      <div class="index-heading"><button type="button">Contents</button><span>01 — ${number(page)}</span></div>
+      <figure class="index-preview"><img alt=""><figcaption><span></span><span></span></figcaption></figure>
+      <nav class="index-list" aria-label="Go to a project" tabindex="0">${sections}</nav>
+      <div class="index-footer">
+        <button type="button" aria-label="Scroll contents up">↑</button>
+        <div class="index-track"><div></div></div>
+        <button type="button" aria-label="Scroll contents down">↓</button>
+      </div>
+    </aside>`;
   }
 
   function openBook(arrival) {
@@ -65,6 +91,7 @@ function setupSketchbook(target, collection, showGrid) {
     target.style.setProperty('--pages', sheets.length + 1);
     target.innerHTML = `${stops}<div class="book-stage">
       <div class="book-stack">${cover()}${sheets.map(projectSheet).join('')}</div>
+      ${contents()}
       <div class="book-controls">
         <nav aria-label="Page navigation">
           <button type="button" class="book-prev">↑ Previous page</button>
@@ -84,6 +111,90 @@ function setupSketchbook(target, collection, showGrid) {
     let current = -1;
     let turning;
     let arriving = false;
+    const rail = target.querySelector('.book-index');
+    const list = rail.querySelector('.index-list');
+    const rows = [...list.querySelectorAll('.index-row')];
+    const preview = rail.querySelector('.index-preview img');
+    const [caption, date] = rail.querySelectorAll('figcaption span');
+    const [up, down] = rail.querySelectorAll('.index-footer button');
+    const indicator = rail.querySelector('.index-track div');
+    const toggle = document.createElement('button');
+    toggle.className = 'index-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', rail.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.textContent = 'Index';
+    document.querySelector('.site-header nav').append(toggle);
+
+    function showPreview(page) {
+      const { id } = sheets[page - 1];
+      const project = projects[id];
+      if (preview.getAttribute('src') !== sheetImage(id)) preview.src = sheetImage(id);
+      caption.textContent = project.title;
+      date.textContent = number(page) + ' / ' + project.completed;
+    }
+    const resetPreview = () => showPreview(current % sheets.length + 1);
+    function scrollIndicator() {
+      const height = list.scrollHeight;
+      if (!height) return;
+      up.disabled = list.scrollTop <= 1;
+      down.disabled = list.scrollTop >= height - list.clientHeight - 1;
+      indicator.style.width = 100 * list.clientHeight / height + '%';
+      indicator.style.left = 100 * list.scrollTop / height + '%';
+      list.classList.toggle('more-below', !down.disabled);
+      list.classList.toggle('more-above', !up.disabled);
+    }
+    function revealRow() {
+      if (current <= 1) list.scrollTop = 0;
+      else {
+        const bounds = list.getBoundingClientRect();
+        const row = rows[current - 1].getBoundingClientRect();
+        if (row.bottom > bounds.bottom - 6) list.scrollTop += row.bottom - bounds.bottom + 10;
+        else if (row.top < bounds.top + 6) list.scrollTop += row.top - bounds.top - 10;
+      }
+      scrollIndicator();
+    }
+    function expandIndex(open) {
+      rail.classList.toggle('expanded', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Close' : 'Index';
+      if (open) revealRow();
+    }
+    toggle.onclick = () => expandIndex(!rail.classList.contains('expanded'));
+    function selectPage(page) {
+      expandIndex(false);
+      go(page);
+      revealRow();
+    }
+    rail.querySelector('.index-heading button').onclick = () => selectPage(0);
+    rows.forEach(row => {
+      const page = Number(row.dataset.page);
+      row.onclick = () => selectPage(page);
+      row.onpointerenter = row.onfocus = () => showPreview(page);
+    });
+    list.onpointerleave = list.onfocusout = resetPreview;
+    list.onscroll = scrollIndicator;
+    function browse(direction) {
+      list.scrollBy({ top: list.clientHeight * .65 * direction, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+    up.onclick = () => browse(-1);
+    down.onclick = () => browse(1);
+    rail.addEventListener('wheel', event => {
+      if (event.ctrlKey || list.contains(event.target)) return;
+      event.preventDefault();
+      list.scrollTop += event.deltaY * (event.deltaMode ? 20 : 1);
+    }, { passive: false });
+
+    // The edge of a contained square or portrait can fall inside its figure.
+    function alignControl() {
+      if (current < 1) return;
+      const img = pages[current].querySelector('img');
+      if (!img.naturalWidth) return;
+      const width = Math.min(img.clientWidth, img.clientHeight * img.naturalWidth / img.naturalHeight);
+      target.style.setProperty('--image-inset', (img.clientWidth - width) / 2 + 'px');
+    }
+    target.addEventListener('load', alignControl, { capture: true, signal });
+    const observer = new ResizeObserver(() => { alignControl(); revealRow(); });
 
     function display(index, rewindMs = 0, instant = false) {
       if (index === current) return;
@@ -99,6 +210,13 @@ function setupSketchbook(target, collection, showGrid) {
         page.classList.remove('is-turning', 'is-under');
       });
       const sheet = sheets[index - 1];
+      rows.forEach((row, i) => {
+        if (i + 1 === current) row.setAttribute('aria-current', 'page');
+        else row.removeAttribute('aria-current');
+      });
+      resetPreview();
+      revealRow();
+      alignControl();
       previous.disabled = index === 0;
       next.disabled = index === sheets.length;
       controls.classList.toggle('at-cover', !index);
@@ -179,6 +297,7 @@ function setupSketchbook(target, collection, showGrid) {
     let distance = 0;
     let turned = false;
     window.addEventListener('wheel', event => {
+      if (rail.contains(event.target)) return;
       if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       const direction = Math.sign(event.deltaY);
       for (const region of ['.sheet-copy p', '.sheet-copy']) {
@@ -218,6 +337,12 @@ function setupSketchbook(target, collection, showGrid) {
       if (desktop.matches) go(current);
     }, { signal });
     window.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && rail.classList.contains('expanded')) {
+        expandIndex(false);
+        toggle.focus();
+        return;
+      }
+      if (rail.contains(event.target)) return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const delta = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[event.key];
       if (delta && markers[current + delta]) {
@@ -229,6 +354,8 @@ function setupSketchbook(target, collection, showGrid) {
     const initial = markers.findIndex(marker => '#' + marker.id === location.hash);
     if (initial > 0 && !scrollY) go(initial);
     else sync();
+    observer.observe(list);
+    observer.observe(target.querySelector('.book-stack'));
     // Use the same paper turn as the rest of the book, including the last-to-first
     // turn. An ordinary deep link, a slow load or reduced motion opens directly.
     if (arrival && current === initial && !reducedMotion.matches) {
@@ -237,10 +364,13 @@ function setupSketchbook(target, collection, showGrid) {
     }
     closeBook = () => {
       events.abort();
+      observer.disconnect();
+      toggle.remove();
       turning?.cancel();
       document.body.append(topButton);
       document.documentElement.classList.remove('book-open');
       target.style.removeProperty('--pages');
+      target.style.removeProperty('--image-inset');
       closeBook = null;
       return current;
     };

@@ -40,6 +40,10 @@ const studioByProject = {
   altadena: 'ROY KIM'
 };
 
+function sketchbookImage(id) {
+  return `assets/sketchbook/${id}.webp${id === 'bolt' ? '?v=street08c' : ''}`;
+}
+
 function workOrder(collection) {
   const groups = collection.groups.map(group => ({
     ...group, anchor: group.title.toLowerCase().replace(/[^a-z]+/g, '-')
@@ -121,8 +125,10 @@ function projectOpening(project, id) {
 function joineryChapters() {
   return `
   <section class="joinery-concept"><div class="joinery-concept-copy"><p class="eyebrow">01 / Concept</p><h2>Live-Work Walk-Up Housing</h2><p>As the Village faces change through new development from Ball State, the Joinery responds to changing conditions through a form that fits its context while using durable, resilient materials.</p></div><figure class="joinery-parti"><img src="assets/images/joinery-parti-scale.png" alt="Scale, lighting, circulation, user privacy, and public-private parti diagrams"></figure><figure class="joinery-history"><img src="assets/images/joinery-village-timeline.png" alt="Historical Village timeline"></figure></section>
+  <div class="joinery-pair">
   <section class="joinery-context"><header><p class="eyebrow">02 / Street view</p><h2>The Joinery Facing the Village</h2></header><figure><img src="assets/images/joinery-render-3.png" alt="Timber balconies above ground-level parking at the street corner"></figure></section>
   <section class="joinery-isonometric"><header><p class="eyebrow">03 / Building systems</p><h2>Spatial planning</h2></header><figure><img src="assets/images/joinery-labeled-isonometric-cropped.png" alt="Labeled isonometric building diagram with solar-assisted HVAC"></figure></section>
+  </div>
   <section class="joinery-catalogue"><header><p class="eyebrow">04 / Technical catalogue</p><h2>Drawings + models</h2><p>Hover over an image to study the full drawing.</p></header><div class="joinery-catalogue-grid">
     <div class="joinery-catalogue-item"><img src="assets/images/joinery-physical-model-context.png" alt="Physical model showing the Joinery structure"></div>
     <div class="joinery-catalogue-item" tabindex="0"><figure class="village-photo"><img src="assets/images/joinery-village-historic.png" alt="Historic street scene in the Village"><figcaption>Historic Village Scale</figcaption></figure></div>

@@ -19,7 +19,7 @@
   lines.push(words.join(' '));
   const image = nextId === 'joinery' ? projects.joinery.hero :
     ['steel', 'tectonics', 'inverse'].includes(nextId)
-      ? `assets/transitions/${nextId}-wide.webp` : `assets/sketchbook/${nextId}.webp`;
+      ? `assets/transitions/${nextId}-wide.webp` : sketchbookImage(nextId);
   const preview = document.createElement('a');
   preview.className = 'next-project';
   preview.href = `collection.html?collection=student#${anchor}`;
