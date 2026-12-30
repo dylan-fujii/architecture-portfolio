@@ -428,14 +428,14 @@ function setupWorkEntrance(reducedMotion) {
       hold = null;
       if (reducedMotion.matches) return dismiss();
       intro.classList.add('is-fading');
-      fade = setTimeout(dismiss, 1000);
+      fade = setTimeout(dismiss, 1500);
     }, remaining);
   }
   function show() {
     if (!canShow()) return;
     if (intro.open) dismiss();
     paused = false;
-    remaining = 6000;
+    remaining = 4000;
     intro.showModal();
     requestAnimationFrame(read);
   }

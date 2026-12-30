@@ -57,8 +57,8 @@
   text-align: left;
   color: white;
 }
-.work-intro.is-fading { opacity: 0; transition: opacity 1s cubic-bezier(.45, 0, .35, 1); }
-.work-intro.is-fading p { opacity: 0; transition: opacity .36s ease-out; }
+.work-intro.is-fading { opacity: 0; transition: opacity 1.5s cubic-bezier(.45, 0, .35, 1); }
+.work-intro.is-fading p { opacity: 0; transition: opacity .75s ease-out; }
 .book-open .site-header nav {
   color: white;
   background: var(--black);
