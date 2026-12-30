@@ -39,6 +39,7 @@
 .work-intro::before { width: var(--rail); }
 .book-index::before { top: calc(-1 * var(--header)); }
 /* Keep the color boundary stationary as the introductory text dissolves. */
+.book-open:has(.work-intro[open]) { overflow-y: hidden; }
 .work-intro {
   position: fixed;
   inset: 0;
@@ -52,7 +53,7 @@
   max-height: none;
   color: black;
   background: linear-gradient(to left, var(--black) var(--rail), white var(--rail));
-  cursor: pointer;
+  cursor: default;
   touch-action: pinch-zoom;
   user-select: none;
 }

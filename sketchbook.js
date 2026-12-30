@@ -425,14 +425,17 @@ function setupWorkEntrance(reducedMotion) {
     intro.showModal();
     requestAnimationFrame(read);
   }
-  intro.addEventListener('click', dismiss);
   intro.addEventListener('cancel', dismiss);
-  intro.addEventListener('wheel', event => {
-    if (event.ctrlKey) return;
+  // Keep a trackpad gesture started during the intro from turning the cover
+  // with its remaining momentum after the dialog closes.
+  let lastIntroWheel = -Infinity;
+  window.addEventListener('wheel', event => {
+    const now = performance.now();
+    if (event.ctrlKey || (!intro.open && now - lastIntroWheel > 180)) return;
+    lastIntroWheel = now;
     event.preventDefault();
-    event.stopPropagation();
-    if (Math.abs(event.deltaY) > 2) dismiss();
-  }, { passive: false });
+    event.stopImmediatePropagation();
+  }, { capture: true, passive: false });
   window.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key.toLowerCase() === 'r' && !event.repeat) return show();
@@ -444,7 +447,7 @@ function setupWorkEntrance(reducedMotion) {
       paused = !paused;
       if (paused) stopClock();
       else read();
-    } else if (['Escape', 'Enter', 'ArrowDown', 'PageDown'].includes(event.key)) dismiss();
+    } else if (event.key === 'Escape') dismiss();
   }, true);
   document.addEventListener('visibilitychange', () => document.hidden ? stopClock() : read());
   wide.addEventListener('change', dismiss);
