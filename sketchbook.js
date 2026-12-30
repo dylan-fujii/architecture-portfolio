@@ -397,4 +397,72 @@ function setupSketchbook(target, collection, showGrid) {
   }
   desktop.addEventListener('change', () => layout());
   layout(takeArrival());
+  setupWorkEntrance(reducedMotion);
+}
+
+// Only the full desktop cover has both navigation regions shown in this message.
+function setupWorkEntrance(reducedMotion) {
+  const intro = document.querySelector('.work-intro');
+  const wide = matchMedia('(min-width: 871px)');
+  const canShow = () => wide.matches && document.querySelector('.sheet-cover.is-current');
+  if (!intro || !canShow() || location.hash ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+
+  let hold, fade, started, remaining, paused;
+  function stopClock() {
+    if (hold) remaining -= performance.now() - started;
+    clearTimeout(hold);
+    hold = null;
+  }
+  function dismiss() {
+    stopClock();
+    clearTimeout(fade);
+    fade = null;
+    intro.close();
+    intro.classList.remove('is-fading');
+  }
+  function read() {
+    if (!intro.open || hold || fade || paused || document.hidden) return;
+    started = performance.now();
+    hold = setTimeout(() => {
+      hold = null;
+      if (reducedMotion.matches) return dismiss();
+      intro.classList.add('is-fading');
+      fade = setTimeout(dismiss, 1000);
+    }, remaining);
+  }
+  function show() {
+    if (!canShow()) return;
+    if (intro.open) dismiss();
+    paused = false;
+    remaining = 6000;
+    intro.showModal();
+    requestAnimationFrame(read);
+  }
+  intro.addEventListener('click', dismiss);
+  intro.addEventListener('cancel', dismiss);
+  intro.addEventListener('wheel', event => {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (Math.abs(event.deltaY) > 2) dismiss();
+  }, { passive: false });
+  window.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key.toLowerCase() === 'r' && !event.repeat) return show();
+    if (!intro.open) return;
+    event.stopImmediatePropagation();
+    if (event.key === 'Tab') return dismiss();
+    event.preventDefault();
+    if (event.code === 'Space' && !event.repeat) {
+      paused = !paused;
+      if (paused) stopClock();
+      else read();
+    } else if (['Escape', 'Enter', 'ArrowDown', 'PageDown'].includes(event.key)) dismiss();
+  }, true);
+  document.addEventListener('visibilitychange', () => document.hidden ? stopClock() : read());
+  wide.addEventListener('change', dismiss);
+  window.addEventListener('pagehide', dismiss);
+  window.addEventListener('hashchange', dismiss);
+  show();
 }
