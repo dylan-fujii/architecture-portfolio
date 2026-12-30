@@ -70,7 +70,6 @@ function setupSketchbook(target, collection, showGrid) {
     }).join('');
     return `<aside class="book-index" id="book-index" aria-label="Table of contents">
       <div class="index-heading"><button type="button">Contents</button><span>01 — ${number(page)}</span></div>
-      <figure class="index-preview"><img alt=""><figcaption><span></span><span></span></figcaption></figure>
       <nav class="index-list" aria-label="Go to a project" tabindex="0">${sections}</nav>
       <div class="index-footer">
         <button type="button" aria-label="Scroll contents up">↑</button>
@@ -114,8 +113,6 @@ function setupSketchbook(target, collection, showGrid) {
     const rail = target.querySelector('.book-index');
     const list = rail.querySelector('.index-list');
     const rows = [...list.querySelectorAll('.index-row')];
-    const preview = rail.querySelector('.index-preview img');
-    const [caption, date] = rail.querySelectorAll('figcaption span');
     const [up, down] = rail.querySelectorAll('.index-footer button');
     const indicator = rail.querySelector('.index-track div');
     const toggle = document.createElement('button');
@@ -126,14 +123,6 @@ function setupSketchbook(target, collection, showGrid) {
     toggle.textContent = 'Index';
     document.querySelector('.site-header nav').append(toggle);
 
-    function showPreview(page) {
-      const { id } = sheets[page - 1];
-      const project = projects[id];
-      if (preview.getAttribute('src') !== sheetImage(id)) preview.src = sheetImage(id);
-      caption.textContent = project.title;
-      date.textContent = number(page) + ' / ' + project.completed;
-    }
-    const resetPreview = () => showPreview(current % sheets.length + 1);
     function scrollIndicator() {
       const height = list.scrollHeight;
       if (!height) return;
@@ -170,9 +159,7 @@ function setupSketchbook(target, collection, showGrid) {
     rows.forEach(row => {
       const page = Number(row.dataset.page);
       row.onclick = () => selectPage(page);
-      row.onpointerenter = row.onfocus = () => showPreview(page);
     });
-    list.onpointerleave = list.onfocusout = resetPreview;
     list.onscroll = scrollIndicator;
     function browse(direction) {
       list.scrollBy({ top: list.clientHeight * .65 * direction, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
@@ -214,7 +201,6 @@ function setupSketchbook(target, collection, showGrid) {
         if (i + 1 === current) row.setAttribute('aria-current', 'page');
         else row.removeAttribute('aria-current');
       });
-      resetPreview();
       revealRow();
       alignControl();
       previous.disabled = index === 0;

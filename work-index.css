@@ -12,11 +12,32 @@
   --rail: clamp(246px, 20vw, 552px);
   --inset: var(--nav-edge);
   --black: #101010;
-  --rule: #404040;
-  --muted: #bcbcbc;
+  --rule: #ffffff38;
+  --muted: #cdcdcd;
   --regular: clamp(14px, 1.18vw, 23px);
   --small: clamp(10px, .78vw, 15px);
 }
+/* One continuous texture behind the introduction, header and contents.
+   Each panel clips the same viewport-height image without filtering type. */
+.book-open .site-header nav, .book-index {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.work-intro::before, .book-open .site-header nav::before, .book-index::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100dvh;
+  background: url("assets/images/mitch-harris-concrete.webp") center / cover no-repeat;
+  filter: grayscale(1) brightness(.79) contrast(3.1) brightness(.18);
+}
+.work-intro::before { width: var(--rail); }
+.book-index::before { top: calc(-1 * var(--header)); }
 /* Keep the color boundary stationary as the introductory text dissolves. */
 .work-intro {
   position: fixed;
@@ -95,12 +116,12 @@
   container-type: inline-size;
   overscroll-behavior: contain;
 }
-.index-heading, .index-preview figcaption, .index-list h3, .index-number {
+.index-heading, .index-list h3, .index-number {
   font: 500 var(--small)/1.4 var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
-.index-heading, .index-preview figcaption, .index-list h3 {
+.index-heading, .index-list h3 {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -113,27 +134,10 @@
   align-items: center;
   border-bottom: 1px solid;
 }
-.index-heading span, .index-preview figcaption span:last-child, .index-list h3 span:last-child {
+.index-heading span, .index-list h3 span:last-child {
   color: var(--muted);
   font-weight: 400;
   white-space: nowrap;
-}
-.index-preview { flex: none; margin: 1.75dvh 0 1.15dvh; }
-.index-preview img {
-  width: 100%;
-  height: min(62.5cqw, 21.5dvh);
-  object-fit: contain;
-  filter: grayscale(1);
-}
-.index-preview figcaption {
-  border-bottom: 1px solid var(--rule);
-  padding-block: .8em 1em;
-}
-.index-preview figcaption span:first-child {
-  font: 450 clamp(12px, .91vw, 19px)/1.18 var(--sans);
-  min-height: 2.36em;
-  text-transform: none;
-  letter-spacing: -.015em;
 }
 .index-list {
   flex: 1;
@@ -148,16 +152,15 @@
 .index-list::-webkit-scrollbar { display: none; }
 .index-list.more-above { --fade-top: 12px; }
 .index-list.more-below { --fade-bottom: 12px; }
-.index-list h3 { padding: 1.1dvh 0 1.35dvh; }
-.index-list section + section h3 { padding-top: 2.2dvh; }
+.index-list h3 { padding: 2.2dvh 0 1.35dvh; }
 .book-index .index-row {
   display: grid;
   width: 100%;
   align-items: start;
   grid-template-columns: 1.36em 1fr;
   gap: .42em;
-  padding-block: .76em;
-  min-height: 4.35em;
+  padding-block: .7em;
+  min-height: 4.16em;
   border-top: 1px solid var(--rule);
   font: 440 var(--regular)/1.13 var(--sans);
   letter-spacing: -.032em;
@@ -198,6 +201,7 @@
   text-align: center;
 }
 .index-footer button:disabled { opacity: .5; cursor: default; }
+.index-footer:has(button:first-child:disabled):has(button:last-child:disabled) { visibility: hidden; }
 .index-track { flex: 1; height: 1px; background: var(--rule); }
 .index-track div { height: 3px; background: white; position: relative; top: -1px; }
 
@@ -283,10 +287,7 @@
   .sheet-cover h1 { font-size: 5cqw; }
 }
 @media (max-height: 590px) {
-  .index-preview { margin-block: 8px 4px; }
   .index-heading { min-height: 34px; }
-  .index-preview img { height: 17dvh; }
-  .index-preview figcaption { padding-block: 5px; }
   .index-footer { height: 44px; }
 }
 @media (max-width: 870px) {
